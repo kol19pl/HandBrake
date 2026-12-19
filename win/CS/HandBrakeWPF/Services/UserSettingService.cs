@@ -313,6 +313,7 @@ namespace HandBrakeWPF.Services
             defaults.Add(UserSettingConstants.PlaySoundWhenDone, false);
             defaults.Add(UserSettingConstants.PlaySoundWhenQueueDone, false);
             defaults.Add(UserSettingConstants.WhenDoneAudioFile, string.Empty);
+            defaults.Add(UserSettingConstants.RecycleOriginalAfterEncode, false);
 
             // Video
             bool intelDefaultSetting = HandBrakeHardwareEncoderHelper.IsQsvAvailable;

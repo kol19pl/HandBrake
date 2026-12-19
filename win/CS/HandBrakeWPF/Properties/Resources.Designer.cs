@@ -3845,6 +3845,15 @@ namespace HandBrakeWPF.Properties {
                 return ResourceManager.GetString("Options_ClearCompleted", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Move the original source file to the Recycle Bin after a successful encode.
+        /// </summary>
+        public static string Options_RecycleOriginalAfterEncode {
+            get {
+                return ResourceManager.GetString("Options_RecycleOriginalAfterEncode", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Clear Log History.

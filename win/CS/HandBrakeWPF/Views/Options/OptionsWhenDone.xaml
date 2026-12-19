@@ -120,6 +120,7 @@
             <StackPanel Orientation="Vertical" Margin="20,0,0,0">
 
                 <CheckBox Content="{x:Static Properties:Resources.OptionsView_WindowsNotification}" IsChecked="{Binding SendSystemNotificationOnEncodeDone}" Margin="0" />
+                <CheckBox Content="{x:Static Properties:Resources.Options_RecycleOriginalAfterEncode}" IsChecked="{Binding RecycleOriginalAfterEncode}" Margin="0,5,0,0" />
 
                 <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
                     <CheckBox VerticalAlignment="Center" VerticalContentAlignment="Center" IsChecked="{Binding SendFileAfterEncode}">

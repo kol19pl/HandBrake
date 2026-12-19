@@ -29,7 +29,7 @@ namespace HandBrakeWPF.Properties {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal ResourcesTooltips() {
+        public ResourcesTooltips() {
         }
         
         /// <summary>
@@ -70,10 +70,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Target a specific quality level for audio.
-        ///Higher values mean higher quality.
-        ///
-        ///Bitrate will vary source to source..
+        ///   Looks up a localized string similar to Target a specific quality level for audio. Higher values mean higher quality.  Bitrate will vary source to source..
         /// </summary>
         public static string AudioView_Quality {
             get {
@@ -109,11 +106,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Custom Denoise parameters.
-        /// 
-        ///NLMeans syntax: y-strength=y:y-origin-tune=y:y-patch-size=y:y-range=y:y-frame-count=y:y-prefilter=y:cb-strength=c:cb-origin-tune=c:cb-patch-size=c:cb-range=c:cb-frame-count=c:cb-prefilter=c:cr-strength=c:cr-origin-tune=c:cr-patch-size=c:cr-range=c:cr-frame-count=c:cr-prefilter=c:threads=t
-        ///
-        ///NLMeans default: y-strength=6:y-origin-tune=1:y-patch-size=7:y-range=3:y-frame-count=2:y-prefilter=0:cb-strength=6:cb-origin-tune=1:cb-patch-size=7:cb-range=3:cb-frame-count=2:cb-prefilter [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Custom Denoise parameters.   NLMeans syntax: y-strength=y:y-origin-tune=y:y-patch-size=y:y-range=y:y-frame-count=y:y-prefilter=y:cb-strength=c:cb-origin-tune=c:cb-patch-size=c:cb-range=c:cb-frame-count=c:cb-prefilter=c:cr-strength=c:cr-origin-tune=c:cr-patch-size=c:cr-range=c:cr-frame-count=c:cr-prefilter=c:threads=t  NLMeans default: y-strength=6:y-origin-tune=1:y-patch-size=7:y-range=3:y-frame-count=2:y-prefilter=0:cb-strength=6:cb-origin-tune=1:cb-patch-size=7:cb-range=3:cb-frame-count=2:cb-prefilter=0   [rest of string was truncated].
         /// </summary>
         public static string FilterView_CustomDenoiseParams {
             get {
@@ -122,15 +115,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Custom Sharpen parameters.
-        ///
-        ///Unsharp syntax: y-strength=y:y-size=y:cb-strength=c:cb-size=c:cr-strength=c:cr-size=c
-        ///
-        ///Unsharp default: y-strength=0.25:y-size=7:cb-strength=0.25:cb-size=7
-        ///
-        ///Lapsharp syntax: y-strength=y:y-kernel=y:cb-strength=c:cb-kernel=c:cr-strength=c:cr-kernel=c
-        ///
-        ///Lapsharp default: y-strength=0.2:y-kernel=isolap:cb-strength=0.2:cb-kernel=isolap.
+        ///   Looks up a localized string similar to Custom Sharpen parameters.  Unsharp syntax: y-strength=y:y-size=y:cb-strength=c:cb-size=c:cr-strength=c:cr-size=c  Unsharp default: y-strength=0.25:y-size=7:cb-strength=0.25:cb-size=7  Lapsharp syntax: y-strength=y:y-kernel=y:cb-strength=c:cb-kernel=c:cr-strength=c:cr-kernel=c  Lapsharp default: y-strength=0.2:y-kernel=isolap:cb-strength=0.2:cb-kernel=isolap.
         /// </summary>
         public static string FilterView_CustomSharpenParams {
             get {
@@ -148,13 +133,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Choose decomb or deinterlace filter options.
-        ///
-        ///The decomb filter selectively deinterlaces frames that appear to be interlaced.
-        ///This will preserve quality in frames that are not interlaced.
-        ///
-        ///The classic deinterlace filter is applied to all frames.
-        ///Frames that are not interlaced will suffer some quality degradation..
+        ///   Looks up a localized string similar to Choose decomb or deinterlace filter options.  The decomb filter selectively deinterlaces frames that appear to be interlaced. This will preserve quality in frames that are not interlaced.  The classic deinterlace filter is applied to all frames. Frames that are not interlaced will suffer some quality degradation..
         /// </summary>
         public static string FilterView_DecombDeinterlace {
             get {
@@ -163,11 +142,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Deinterlace removes comb artifacts from the picture.
-        ///
-        ///Bwdif and Yadif are two popular and fast deinterlacers.
-        ///
-        ///Decomb switches between multiple interpolation algorithms for speed and quality..
+        ///   Looks up a localized string similar to Deinterlace removes comb artifacts from the picture.  Bwdif and Yadif are two popular and fast deinterlacers.  Decomb switches between multiple interpolation algorithms for speed and quality..
         /// </summary>
         public static string FilterView_Deinterlace {
             get {
@@ -176,15 +151,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Custom Deinterlace parameters.
-        /// 
-        /// Bwdif and Yadif syntax: mode=m:parity=p
-        /// 
-        /// Bwdif and Yadif default: mode=3
-        /// 
-        /// Decomb syntax: mode=m:magnitude-thresh=m:variance-thresh=v:laplacian-thresh=l:dilation-thresh=d:erosion-thresh=e:noise-thresh=n:search-distance=s:postproc=p:parity=p
-        /// 
-        /// Decomb default: mode=7.
+        ///   Looks up a localized string similar to Custom Deinterlace parameters.    Bwdif and Yadif syntax: mode=m:parity=p    Bwdif and Yadif default: mode=3    Decomb syntax: mode=m:magnitude-thresh=m:variance-thresh=v:laplacian-thresh=l:dilation-thresh=d:erosion-thresh=e:noise-thresh=n:search-distance=s:postproc=p:parity=p    Decomb default: mode=7.
         /// </summary>
         public static string FilterView_DeinterlaceCustom {
             get {
@@ -193,15 +160,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Deinterlace filter preset.
-        ///
-        ///Default is well balanced for speed and quality.
-        ///
-        ///Skip Spatial Check lets Yadif skip correcting certain avoidable artifacts for a slight speed boost.
-        ///
-        ///EEDI2 uses a slower, higher quality interpolation algorithm for Decomb. Useful for the most difficult sources.
-        ///
-        ///Bob attempts to better preserve motion for a slight penalty to perceived resolution..
+        ///   Looks up a localized string similar to Deinterlace filter preset.  Default is well balanced for speed and quality.  Skip Spatial Check lets Yadif skip correcting certain avoidable artifacts for a slight speed boost.  EEDI2 uses a slower, higher quality interpolation algorithm for Decomb. Useful for the most difficult sources.  Bob attempts to better preserve motion for a slight penalty to perceived resolution..
         /// </summary>
         public static string FilterView_DeinterlacePreset {
             get {
@@ -210,12 +169,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Denoise reduces or removes the appearance of noise and grain. This can improve compression efficiency and create higher quality video at smaller file sizes. 
-        ///Overly strong Denoise settings may damage picture quality by discarding detail.
-        ///         
-        ///NLMeans is a high quality denoise filter with a cost to speed. Use where quality is more important than speed.
-        ///         
-        ///HQDN3D is an adaptive low-pass filter, faster than NLMeans but less effective at preserving fine detail..
+        ///   Looks up a localized string similar to Denoise reduces or removes the appearance of noise and grain. This can improve compression efficiency and create higher quality video at smaller file sizes.  Overly strong Denoise settings may damage picture quality by discarding detail.           NLMeans is a high quality denoise filter with a cost to speed. Use where quality is more important than speed.           HQDN3D is an adaptive low-pass filter, faster than NLMeans but less effective at preserving fine detail..
         /// </summary>
         public static string FilterView_Denoise {
             get {
@@ -233,17 +187,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Denoise tune. Further adjusts the Denoise preset to optimize settings for specific scenarios.
-        /// 
-        ///- None uses the default preset settings.
-        /// 
-        ///- Film refines settings for use with most live action content.
-        /// 
-        ///- Grain only processes color channels. Useful for preserving the film-like look of luminance grain while reducing or removing color noise.
-        ///
-        ///- High Motion reduces color smearing in high motion scenes by avoiding temporal processing for color channels. Useful for sports and action videos.
-        ///
-        ///- Animati [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Denoise tune. Further adjusts the Denoise preset to optimize settings for specific scenarios.   - None uses the default preset settings.   - Film refines settings for use with most live action content.   - Grain only processes color channels. Useful for preserving the film-like look of luminance grain while reducing or removing color noise.  - High Motion reduces color smearing in high motion scenes by avoiding temporal processing for color channels. Useful for sports and action videos.  - Animation is usef [rest of string was truncated].
         /// </summary>
         public static string FilterView_DenoiseTune {
             get {
@@ -288,11 +232,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Custom Interlace Detection parameters.
-        /// 
-        /// Syntax: mode=m:spatial-metric=s:motion-thresh=m:spatial-thresh=s:filter-mode=f:block-thresh=b:block-width=b:block-height=b:disable=d
-        /// 
-        /// Default: mode=3:spatial-metric=2:motion-thresh=1:spatial-thresh=1:filter-mode=2:block-thresh=40:block-width=16:block-height=16.
+        ///   Looks up a localized string similar to Custom Interlace Detection parameters.    Syntax: mode=m:spatial-metric=s:motion-thresh=m:spatial-thresh=s:filter-mode=f:block-thresh=b:block-width=b:block-height=b:disable=d    Default: mode=3:spatial-metric=2:motion-thresh=1:spatial-thresh=1:filter-mode=2:block-thresh=40:block-width=16:block-height=16.
         /// </summary>
         public static string FilterView_InterlaceDetectionCustom {
             get {
@@ -310,11 +250,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sharpening enhances the appearance of detail, especially edges. Overly strong Sharpen settings may damage picture quality by creating ringing artifacts and enhancing noise, which can reduce compression efficiency.
-        ///
-        ///Unsharp is a general purpose unsharp masking filter. It sharpens by blurring, then calculating the difference between the blurred picture and the original.
-        ///
-        ///Lapsharp sharpens using convolution kernels approximating Laplacian edge filters, sometimes producing higher quality results than unshar [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Sharpening enhances the appearance of detail, especially edges. Overly strong Sharpen settings may damage picture quality by creating ringing artifacts and enhancing noise, which can reduce compression efficiency.  Unsharp is a general purpose unsharp masking filter. It sharpens by blurring, then calculating the difference between the blurred picture and the original.  Lapsharp sharpens using convolution kernels approximating Laplacian edge filters, sometimes producing higher quality results than unsharp ma [rest of string was truncated].
         /// </summary>
         public static string FilterView_Sharpen {
             get {
@@ -332,13 +268,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sharpen tune. Further adjusts the Sharpen preset to optimize settings for specific scenarios.
-        ///
-        ///None uses the default preset settings.
-        ///
-        ///Unsharp can be tuned for Ultrafine, Fine, Medium, Coarse, or Very Coarse sharpening. Select one based on the output picture resolution and fineness of detail to enhance.
-        ///
-        ///Lapsharp&apos;s Film tune refines settings for use with most live action content. Film uses an isotropic Laplacian kernel to sharpen all edges similarly, and luminance (brightness) information is sharpened [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Sharpen tune. Further adjusts the Sharpen preset to optimize settings for specific scenarios.  None uses the default preset settings.  Unsharp can be tuned for Ultrafine, Fine, Medium, Coarse, or Very Coarse sharpening. Select one based on the output picture resolution and fineness of detail to enhance.  Lapsharp&apos;s Film tune refines settings for use with most live action content. Film uses an isotropic Laplacian kernel to sharpen all edges similarly, and luminance (brightness) information is sharpened more  [rest of string was truncated].
         /// </summary>
         public static string FilterView_SharpenTune {
             get {
@@ -455,9 +385,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Presets are groups of encode settings tailored for specific scenarios. Select the one closest matching your intent.
-        /// 
-        /// Overrides all encode settings. Settings may be further adjusted after selecting a preset..
+        ///   Looks up a localized string similar to Presets are groups of encode settings tailored for specific scenarios. Select the one closest matching your intent.    Overrides all encode settings. Settings may be further adjusted after selecting a preset..
         /// </summary>
         public static string MainView_Presets {
             get {
@@ -493,8 +421,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Title, or video clip, to encode.
-        ///Blu-ray and DVD sources often have multiple titles, the longest of which is typically the main feature.
+        ///   Looks up a localized string similar to Title, or video clip, to encode. Blu-ray and DVD sources often have multiple titles, the longest of which is typically the main feature.
         /// </summary>
         public static string MainView_Title {
             get {
@@ -512,13 +439,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The format of the output file. In addition to any supported file system character, you can use the any of the placeholders that will be replaced when you change title or scan a source or update certain settings.
-        ///
-        ///{source} - Name of the source file.
-        ///{title} - Integer value. This is representative of a disc title number.
-        ///{chapters} - The range of chapters selected.
-        ///{creation-date} - The date that the source file was created on (if available).
-        ///{creation-time} - The time that the source file was created o [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to The format of the output file. In addition to any supported file system character, you can use the any of the placeholders that will be replaced when you change title or scan a source or update certain settings.  {source} - Name of the source file. {title} - Integer value. This is representative of a disc title number. {chapters} - The range of chapters selected. {creation-date} - The date that the source file was created on (if available). {creation-time} - The time that the source file was created on (if  [rest of string was truncated].
         /// </summary>
         public static string Options_AdditionalFormatOptions {
             get {
@@ -536,8 +457,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to When enabled the auto name system will always use the default path. 
-        ///When disabled, it will use the path in the destination box on the main window if populated, otherwise it will use the default path..
+        ///   Looks up a localized string similar to When enabled the auto name system will always use the default path.  When disabled, it will use the path in the destination box on the main window if populated, otherwise it will use the default path..
         /// </summary>
         public static string OptionsView_AlwaysUseDefaultPath {
             get {
@@ -546,11 +466,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The following can be used singularly, or together to build up a destination path
-        ///
-        ///{source_path} - In the same folder as the source path (if possible)
-        ///{source_folder_name} – The name of the directory that the source file is in, without the full path.
-        ///{source} - The name of the source file..
+        ///   Looks up a localized string similar to The following can be used singularly, or together to build up a destination path  {source_path} - In the same folder as the source path (if possible) {source_folder_name} – The name of the directory that the source file is in, without the full path. {source} - The name of the source file..
         /// </summary>
         public static string OptionsView_DestinationReplacementOptions {
             get {
@@ -568,9 +484,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Flat - Presets are displayed as a flat list.
-        ///Partially Flat - The last 8 user presets are displayed as a flat list followed by all presets being shown in category listing.
-        ///Categories - All presets are shown under a sub menu per category..
+        ///   Looks up a localized string similar to Flat - Presets are displayed as a flat list. Partially Flat - The last 8 user presets are displayed as a flat list followed by all presets being shown in category listing. Categories - All presets are shown under a sub menu per category..
         /// </summary>
         public static string OptionsView_PresetDisplayModes {
             get {
@@ -579,9 +493,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to For languages that are right to left, you can enable one of two modes.   &quot;Text Only&quot; will only render the text in right to left style.  &quot;Entire User Interface&quot; will render all controls in right to left.
-        ///
-        ///Please note, there may be inperfections in the UI layout when using these modes. Depending on the language, it may be worth trying both modes to find the best fit..
+        ///   Looks up a localized string similar to For languages that are right to left, you can enable one of two modes.   &quot;Text Only&quot; will only render the text in right to left style.  &quot;Entire User Interface&quot; will render all controls in right to left.  Please note, there may be inperfections in the UI layout when using these modes. Depending on the language, it may be worth trying both modes to find the best fit..
         /// </summary>
         public static string OptionsView_RightToleftMode {
             get {
@@ -590,20 +502,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The following environment variables are always set:
-        ///HB_SOURCE
-        ///HB_DESTINATION
-        ///HB_EXIT_CODE
-        ///
-        ///Possible Exit Codes are as follows:
-        ///0 : Successful
-        ///2 : Input Arguments Error
-        ///3 : Failed to Initialise 
-        ///4 : Unknown Error
-        ///5 : Error reading source file.
-        ///
-        ///Please note, errors codes are best effort and may not always be accurate.
-        ///It is recommended the output file is validated before performing actions on it..
+        ///   Looks up a localized string similar to The following environment variables are always set: HB_SOURCE HB_DESTINATION HB_EXIT_CODE  Possible Exit Codes are as follows: 0 : Successful 2 : Input Arguments Error 3 : Failed to Initialise  4 : Unknown Error 5 : Error reading source file.  Please note, errors codes are best effort and may not always be accurate. It is recommended the output file is validated before performing actions on it..
         /// </summary>
         public static string OptionsView_SendFileToArguments {
             get {
@@ -621,13 +520,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Anamorphic allows arbitrary storage dimensions while preserving the original aspect during playback.
-        ///
-        ///None disables anamorphic. Video storage dimensions and display dimensions will be identical. Only useful for compatibility with certain legacy devices.
-        ///
-        ///Automatic maximizes storage resolution while preserving the original display aspect ratio. Recommended.
-        ///
-        ///Custom allows manually setting all parameters. Useful for correcting an incorrect source display aspect and for professionals needing advanced con [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Anamorphic allows arbitrary storage dimensions while preserving the original aspect during playback.  None disables anamorphic. Video storage dimensions and display dimensions will be identical. Only useful for compatibility with certain legacy devices.  Automatic maximizes storage resolution while preserving the original display aspect ratio. Recommended.  Custom allows manually setting all parameters. Useful for correcting an incorrect source display aspect and for professionals needing advanced control i [rest of string was truncated].
         /// </summary>
         public static string PictureSettingsView_Anamorphic {
             get {
@@ -690,8 +583,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This is the height that the video will be stored at.
-        ///The actual display dimensions will differ if the pixel aspect ratio is not 1:1..
+        ///   Looks up a localized string similar to This is the height that the video will be stored at. The actual display dimensions will differ if the pixel aspect ratio is not 1:1..
         /// </summary>
         public static string PictureSettingsView_Height {
             get {
@@ -718,10 +610,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Align storage dimensions to multiples of this value.
-        ///
-        ///This setting is only necessary for compatibility with some devices.
-        ///You should use 2 unless you experience compatibility issues..
+        ///   Looks up a localized string similar to Align storage dimensions to multiples of this value.  This setting is only necessary for compatibility with some devices. You should use 2 unless you experience compatibility issues..
         /// </summary>
         public static string PictureSettingsView_Modulus {
             get {
@@ -748,9 +637,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pixel aspect defines the shape of the pixels.
-        ///A 1:1 ratio defines a square pixel.  Other values define rectangular shapes.
-        ///Players will scale the image in order to achieve the specified aspect..
+        ///   Looks up a localized string similar to Pixel aspect defines the shape of the pixels. A 1:1 ratio defines a square pixel.  Other values define rectangular shapes. Players will scale the image in order to achieve the specified aspect..
         /// </summary>
         public static string PictureSettingsView_PAR {
             get {
@@ -759,8 +646,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This is the width that the video will be stored at.
-        ///The actual display dimensions will differ if the pixel aspect ratio is not 1:1..
+        ///   Looks up a localized string similar to This is the width that the video will be stored at. The actual display dimensions will differ if the pixel aspect ratio is not 1:1..
         /// </summary>
         public static string PictureSettingsView_Width {
             get {
@@ -796,9 +682,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Some Sources may contain more than one video clip, or a collection of Titles. Blu-ray and DVD Sources often have multiple Titles.
-        ///
-        ///If you know the specific title you wish to encode you can enter it here and HandBrake will scan only that title rather than every title in the source file. Otherwise, leave the field blank..
+        ///   Looks up a localized string similar to Some Sources may contain more than one video clip, or a collection of Titles. Blu-ray and DVD Sources often have multiple Titles.  If you know the specific title you wish to encode you can enter it here and HandBrake will scan only that title rather than every title in the source file. Otherwise, leave the field blank..
         /// </summary>
         public static string SourceSelection_TitleSpecific {
             get {
@@ -807,11 +691,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Burn in subtitles to the video stream.
-        ///
-        ///Note, this will be automatically selected if the source subtitle track format is not supported in the output file type.
-        ///
-        ///For example, PGS subtitles are not supported in MP4.
+        ///   Looks up a localized string similar to Burn in subtitles to the video stream.  Note, this will be automatically selected if the source subtitle track format is not supported in the output file type.  For example, PGS subtitles are not supported in MP4.
         /// </summary>
         public static string SubtitlesView_BurnIn {
             get {
@@ -829,11 +709,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Set the average bitrate.
-        ///
-        ///The instantaneous bitrate can be much higher or lower at any point in time.
-        ///But the average over a long duration will be the value set here.  If you need
-        ///to limit instantaneous bitrate, look into x264&apos;s vbv-bufsize and vbv-maxrate settings..
+        ///   Looks up a localized string similar to Set the average bitrate.  The instantaneous bitrate can be much higher or lower at any point in time. But the average over a long duration will be the value set here.  If you need to limit instantaneous bitrate, look into x264&apos;s vbv-bufsize and vbv-maxrate settings..
         /// </summary>
         public static string Video_AvgBitrate {
             get {
@@ -869,11 +745,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Tune settings to optimize for common scenarios.
-        ///
-        ///This can improve efficiency for particular source characteristics or set
-        ///characteristics of the output file.  Changes will be applied after the
-        ///preset but before all other parameters..
+        ///   Looks up a localized string similar to Tune settings to optimize for common scenarios.  This can improve efficiency for particular source characteristics or set characteristics of the output file.  Changes will be applied after the preset but before all other parameters..
         /// </summary>
         public static string Video_EncoderTune {
             get {
@@ -882,9 +754,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Additional encoder settings.
-        ///
-        ///Colon separated list of encoder options..
+        ///   Looks up a localized string similar to Additional encoder settings.  Colon separated list of encoder options..
         /// </summary>
         public static string Video_ExtraOpts {
             get {
@@ -893,9 +763,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reduce decoder CPU usage.
-        ///
-        ///Set this if your device is struggling to play the output (dropped frames)..
+        ///   Looks up a localized string similar to Reduce decoder CPU usage.  Set this if your device is struggling to play the output (dropped frames)..
         /// </summary>
         public static string Video_FastDecode {
             get {
@@ -904,9 +772,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Output framerate.
-        ///
-        ///&apos;Same as source&apos; is recommended. If your source video has a variable framerate, &apos;Same as source&apos; will preserve it..
+        ///   Looks up a localized string similar to Output framerate.  &apos;Same as source&apos; is recommended. If your source video has a variable framerate, &apos;Same as source&apos; will preserve it..
         /// </summary>
         public static string Video_Framerate {
             get {
@@ -915,9 +781,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sets and ensures compliance with the specified level.
-        ///
-        ///Overrides all other settings..
+        ///   Looks up a localized string similar to Sets and ensures compliance with the specified level.  Overrides all other settings..
         /// </summary>
         public static string Video_Level {
             get {
@@ -926,11 +790,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Perform Multi Pass Encoding.
-        ///
-        ///The &apos;Bitrate&apos; option is prerequisite. During the analysis passes, statistics about
-        ///the video are collected. Then in the final pass, those statistics are used
-        ///to make bitrate allocation decisions..
+        ///   Looks up a localized string similar to Perform Multi Pass Encoding.  The &apos;Bitrate&apos; option is prerequisite. During the analysis passes, statistics about the video are collected. Then in the final pass, those statistics are used to make bitrate allocation decisions..
         /// </summary>
         public static string Video_MultiPass {
             get {
@@ -948,15 +808,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Adjusts encoder settings to trade off compression efficiency against encoding speed.
-        ///
-        ///This establishes your default encoder settings.
-        ///Tunes, profiles, levels and advanced option string will be applied to this.
-        ///You should generally set this option to the slowest you can bear since slower
-        ///settings will result in better quality or smaller files.
-        ///
-        ///Adjust the slider to the right to increase compression efficiency at the expense of encoding speed,
-        ///or to the left to increase encoding speed at the expense o [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Adjusts encoder settings to trade off compression efficiency against encoding speed.  This establishes your default encoder settings. Tunes, profiles, levels and advanced option string will be applied to this. You should generally set this option to the slowest you can bear since slower settings will result in better quality or smaller files.  Adjust the slider to the right to increase compression efficiency at the expense of encoding speed, or to the left to increase encoding speed at the expense of compre [rest of string was truncated].
         /// </summary>
         public static string Video_Presets {
             get {
@@ -965,9 +817,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Sets and ensures compliance with the specified profile.
-        ///
-        ///Overrides all other settings..
+        ///   Looks up a localized string similar to Sets and ensures compliance with the specified profile.  Overrides all other settings..
         /// </summary>
         public static string Video_Profile {
             get {
@@ -976,16 +826,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Set the desired quality factor.
-        ///The encoder targets a certain quality.
-        ///The scale used by each video encoder is different.
-        ///
-        ///x264&apos;s scale is logarithmic and lower values correspond to higher quality.
-        ///So small decreases in value will result in progressively larger increases
-        ///in the resulting file size.  A value of 0 means lossless and will result
-        ///in a file size that is larger than the original source, unless the source
-        ///was also lossless.
-        ///Suggested values are: 18 to 20 for standard definition sources an [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to Set the desired quality factor. The encoder targets a certain quality. The scale used by each video encoder is different.  x264&apos;s scale is logarithmic and lower values correspond to higher quality. So small decreases in value will result in progressively larger increases in the resulting file size.  A value of 0 means lossless and will result in a file size that is larger than the original source, unless the source was also lossless. Suggested values are: 18 to 20 for standard definition sources and 20 to 2 [rest of string was truncated].
         /// </summary>
         public static string Video_Quality {
             get {
@@ -1003,9 +844,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enables variable framerate output.
-        ///
-        ///VFR is not compatible with some players..
+        ///   Looks up a localized string similar to Enables variable framerate output.  VFR is not compatible with some players..
         /// </summary>
         public static string Video_VariableFramerate {
             get {

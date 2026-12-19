@@ -1163,6 +1163,9 @@ Hint: File overwrite behaviour can be controlled in preferences. </value>
   <data name="Options_ClearCompleted" xml:space="preserve">
     <value>Always clear completed queue items after an encode completes</value>
   </data>
+  <data name="Options_RecycleOriginalAfterEncode" xml:space="preserve">
+    <value>Move the original source file to the Recycle Bin after a successful encode</value>
+  </data>
   <data name="Options_ClearLogs" xml:space="preserve">
     <value>Clear Log History</value>
   </data>

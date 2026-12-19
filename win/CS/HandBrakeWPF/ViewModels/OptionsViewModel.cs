@@ -97,6 +97,7 @@ namespace HandBrakeWPF.ViewModels
         private string whenDoneAudioFile;
         private bool playSoundWhenDone;
         private bool playSoundWhenQueueDone;
+        private bool recycleOriginalAfterEncode;
         private bool enableDirectXDecoding;
         private InterfaceLanguage selectedLanguage;
         private bool showAddSelectionToQueue;
@@ -388,6 +389,17 @@ namespace HandBrakeWPF.ViewModels
                 if (value == this.playSoundWhenQueueDone) return;
                 this.playSoundWhenQueueDone = value;
                 this.NotifyOfPropertyChange(() => this.PlaySoundWhenQueueDone);
+            }
+        }
+
+        public bool RecycleOriginalAfterEncode
+        {
+            get => this.recycleOriginalAfterEncode;
+            set
+            {
+                if (value == this.recycleOriginalAfterEncode) return;
+                this.recycleOriginalAfterEncode = value;
+                this.NotifyOfPropertyChange(() => this.RecycleOriginalAfterEncode);
             }
         }
 
@@ -1573,6 +1585,7 @@ namespace HandBrakeWPF.ViewModels
             this.WhenDoneAudioFileFullPath = this.userSettingService.GetUserSetting<string>(UserSettingConstants.WhenDoneAudioFile);
             this.PlaySoundWhenDone = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.PlaySoundWhenDone);
             this.PlaySoundWhenQueueDone = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.PlaySoundWhenQueueDone);
+            this.RecycleOriginalAfterEncode = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.RecycleOriginalAfterEncode);
             this.SendSystemNotificationOnEncodeDone = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.NotifyOnEncodeDone);
             this.SendSystemNotificationOnQueueDone = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.NotifyOnQueueDone);
             this.QueueDoneCustomActionEnabled = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.QueueDoneCustomActionEnabled);
@@ -1851,6 +1864,7 @@ namespace HandBrakeWPF.ViewModels
             this.userSettingService.SetUserSetting(UserSettingConstants.WhenDonePerformActionImmediately, this.WhenDonePerformActionImmediately);
             this.userSettingService.SetUserSetting(UserSettingConstants.PlaySoundWhenDone, this.PlaySoundWhenDone);
             this.userSettingService.SetUserSetting(UserSettingConstants.PlaySoundWhenQueueDone, this.PlaySoundWhenQueueDone);
+            this.userSettingService.SetUserSetting(UserSettingConstants.RecycleOriginalAfterEncode, this.RecycleOriginalAfterEncode);
             this.userSettingService.SetUserSetting(UserSettingConstants.WhenDoneAudioFile, this.WhenDoneAudioFileFullPath);
             this.userSettingService.SetUserSetting(UserSettingConstants.NotifyOnEncodeDone, this.SendSystemNotificationOnEncodeDone);
             this.userSettingService.SetUserSetting(UserSettingConstants.NotifyOnQueueDone, this.SendSystemNotificationOnQueueDone);

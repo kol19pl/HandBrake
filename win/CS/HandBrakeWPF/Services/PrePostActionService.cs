@@ -13,6 +13,8 @@ namespace HandBrakeWPF.Services
     using System.Diagnostics;
     using System.IO;
     using System.Media;
+    using System.Runtime.InteropServices;
+    using System.Linq;
 
     using HandBrakeWPF.EventArgs;
     using HandBrakeWPF.Helpers;
@@ -20,6 +22,7 @@ namespace HandBrakeWPF.Services
     using HandBrakeWPF.Properties;
     using HandBrakeWPF.Services.Interfaces;
     using HandBrakeWPF.Services.Queue.Interfaces;
+    using HandBrakeWPF.Services.Queue.Model;
     using HandBrakeWPF.Services.Scan.Interfaces;
     using HandBrakeWPF.Utilities;
     using HandBrakeWPF.ViewModels.Interfaces;
@@ -38,9 +41,11 @@ namespace HandBrakeWPF.Services
         private readonly IUserSettingService userSettingService;
         private readonly IWindowManager windowManager;
         private readonly IScan scanService;
+        private readonly IQueueService queueProcessor;
 
         public PrePostActionService(IQueueService queueProcessor, IUserSettingService userSettingService, IWindowManager windowManager, IScan scanService, ILog logService, INotificationService notificationService)
         {
+            this.queueProcessor = queueProcessor;
             this.log = logService;
             this.notificationService = notificationService;
             this.userSettingService = userSettingService;
@@ -97,6 +102,10 @@ namespace HandBrakeWPF.Services
             if (e.Successful)
             {
                 this.SendToApplication(e.SourceFileName, e.FileName, e.ErrorCode);
+                if (this.userSettingService.GetUserSetting<bool>(UserSettingConstants.RecycleOriginalAfterEncode))
+                {
+                    this.MoveOriginalToRecycleBin(e.SourceFileName, e.FileName);
+                }
             }
 
             if (this.userSettingService.GetUserSetting<bool>(UserSettingConstants.PlaySoundWhenDone))
@@ -279,6 +288,87 @@ namespace HandBrakeWPF.Services
                     this.ServiceLogMessage(string.Format("Send file to failed to execute: {0}", ex));
                 }
             }
+        }
+
+        private void MoveOriginalToRecycleBin(string source, string destination)
+        {
+            if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(destination))
+            {
+                return;
+            }
+
+            try
+            {
+                if (!File.Exists(source))
+                {
+                    return;
+                }
+
+                string sourceFullPath = Path.GetFullPath(source);
+                string destinationFullPath = Path.GetFullPath(destination);
+
+                if (string.Equals(sourceFullPath, destinationFullPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                bool pendingJobUsesSource = this.queueProcessor.Queue.Any(task =>
+                    (task.Status == QueueItemStatus.Waiting
+                     || task.Status == QueueItemStatus.InProgress
+                     || task.Status == QueueItemStatus.Paused)
+                    && !string.IsNullOrWhiteSpace(task.ScannedSourcePath)
+                    && string.Equals(
+                        Path.GetFullPath(task.ScannedSourcePath),
+                        sourceFullPath,
+                        StringComparison.OrdinalIgnoreCase));
+
+                if (pendingJobUsesSource)
+                {
+                    return;
+                }
+
+                SHFILEOPSTRUCT operation = new SHFILEOPSTRUCT
+                {
+                    wFunc = 0x0003,
+                    pFrom = sourceFullPath + "\0\0",
+                    pTo = null,
+                    fFlags = 0x0040 | 0x0010 | 0x0004 | 0x0400
+                };
+
+                int result = SHFileOperation(ref operation);
+                if (result == 0 && !operation.fAnyOperationsAborted)
+                {
+                    this.ServiceLogMessage(string.Format("Moved source file to Recycle Bin: {0}", sourceFullPath));
+                }
+                else
+                {
+                    this.ServiceLogMessage(string.Format("Unable to move source file to Recycle Bin: {0}", sourceFullPath));
+                }
+            }
+            catch (Exception ex)
+            {
+                this.ServiceLogMessage(string.Format("Unable to move source file to Recycle Bin: {0}", ex));
+            }
+        }
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHFileOperation(ref SHFILEOPSTRUCT fileOperation);
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct SHFILEOPSTRUCT
+        {
+            public IntPtr hwnd;
+            public uint wFunc;
+            [MarshalAs(UnmanagedType.LPWStr)]
+            public string pFrom;
+            [MarshalAs(UnmanagedType.LPWStr)]
+            public string pTo;
+            public ushort fFlags;
+            [MarshalAs(UnmanagedType.Bool)]
+            public bool fAnyOperationsAborted;
+            public IntPtr hNameMappings;
+            [MarshalAs(UnmanagedType.LPWStr)]
+            public string lpszProgressTitle;
         }
 
         private void PlayWhenDoneSound()
