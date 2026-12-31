@@ -216,5 +216,10 @@ namespace HandBrakeWPF.Services.Queue.Interfaces
         List<QueueProgressStatus> GetQueueProgressStatus();
 
         List<string> GetActiveJobDestinationDirectories();
+
+        /// <summary>
+        /// Snapshot of current encoder resource usage for the live queue display.
+        /// </summary>
+        QueueResourceService.ResourceUsage GetResourceUsage();
     }
 }

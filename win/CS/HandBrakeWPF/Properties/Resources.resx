@@ -493,6 +493,15 @@ The Activity log may have further information.</value>
   <data name="QueueViewModel_JobsPending" xml:space="preserve">
     <value>{0} jobs pending</value>
   </data>
+  <data name="QueueViewModel_ResourceUsage" xml:space="preserve">
+    <value>Resources — CPU: {0}  NVENC: {1}/{2}  VCN: {3}/{4}  QSV: {5}/{6}  MF: {7}/{8}  Max: {9}</value>
+  </data>
+  <data name="OptionsView_IntelligentParallelEncode" xml:space="preserve">
+    <value>Intelligent parallel encoding</value>
+  </data>
+  <data name="OptionsView_IntelligentParallelEncode_Warning" xml:space="preserve">
+    <value>When enabled, jobs are started in an order that maximises parallelism: jobs using different encoders (CPU, NVENC, AMD VCN, QSV) can encode at the same time, even if a later job in the queue uses a different resource. Jobs waiting on a busy encoder stay queued until its slot frees up.</value>
+  </data>
   <data name="QueueViewModel_QueuePending" xml:space="preserve">
     <value>Queue Paused</value>
   </data>

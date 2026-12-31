@@ -65,6 +65,7 @@ namespace HandBrakeWPF
         public const string WhenDoneAudioFile = "WhenDoneAudioFile";
         public const string ProcessIsolationEnabled = "ProcessIsolationEnabled";
         public const string ProcessIsolationPort = "ProcessIsolationPort";
+        public const string IntelligentParallelEncode = "IntelligentParallelEncode";
         public const string EnableDirectXDecoding = "EnableDirectXDecoding";
         public const string UiLanguage = "UiLanguage";
         public const string ShowAddAllToQueue = "ShowAddAllToQueue";

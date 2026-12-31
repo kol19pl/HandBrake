@@ -360,6 +360,7 @@ namespace HandBrakeWPF.Services
             defaults.Add(UserSettingConstants.ProcessIsolationEnabled, true);
             defaults.Add(UserSettingConstants.ProcessIsolationPort, 8037);
             defaults.Add(UserSettingConstants.SimultaneousEncodes, 1);
+            defaults.Add(UserSettingConstants.IntelligentParallelEncode, true);
 
             // Misc
             defaults.Add(UserSettingConstants.ScalingMode, 0);

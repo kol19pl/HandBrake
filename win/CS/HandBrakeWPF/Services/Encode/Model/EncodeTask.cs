@@ -134,6 +134,7 @@ namespace HandBrakeWPF.Services.Encode.Model
             this.VideoPreset = task.VideoPreset;
             this.VideoTunes = new List<VideoTune>(task.VideoTunes);
             this.ExtraAdvancedArguments = task.ExtraAdvancedArguments;
+            this.QueueJobId = task.QueueJobId;
 
             /* Container */
             this.IPod5GSupport = task.IPod5GSupport;
@@ -231,6 +232,10 @@ namespace HandBrakeWPF.Services.Encode.Model
         public List<VideoTune> VideoTunes { get; set; }
 
         public string ExtraAdvancedArguments { get; set; }
+
+        // Set by the queue when this job starts, so the encode factory can cap the
+        // encoder thread count when several software jobs run in parallel. 0 means no cap.
+        public int QueueJobId { get; set; }
 
         public FramerateMode FramerateMode { get; set; }
 

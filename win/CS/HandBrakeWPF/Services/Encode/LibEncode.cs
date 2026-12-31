@@ -48,7 +48,8 @@ namespace HandBrakeWPF.Services.Encode
         private bool isLoggingInitialised;
         private bool isEncodeComplete;
         private int encodeCounter;
-        
+        private int parallelSoftwareJobCount = 1;
+
         public LibEncode(IUserSettingService userSettingService, ILogInstanceManager logInstanceManager, int encodeCounter, IPortService portService)
         {
             this.userSettingService = userSettingService;
@@ -56,6 +57,17 @@ namespace HandBrakeWPF.Services.Encode
             this.encodeCounter = encodeCounter;
             this.portService = portService;
             this.encodeTaskFactory = new EncodeTaskFactory(this.userSettingService, true);
+        }
+
+        /// <summary>
+        /// Number of software (CPU) encoder jobs running at the same time as this one.
+        /// The encode factory uses this to cap each job's encoder threads so parallel
+        /// jobs share the CPU instead of oversubscribing it.
+        /// </summary>
+        public int ParallelSoftwareJobCount
+        {
+            get => this.parallelSoftwareJobCount;
+            set => this.parallelSoftwareJobCount = value > 0 ? value : 1;
         }
 
         public event EventHandler EncodeStarted;
@@ -136,6 +148,7 @@ namespace HandBrakeWPF.Services.Encode
                     this.VerifyEncodeDestinationPath(task);
 
                     // Get an EncodeJob object for the Interop Library
+                    this.encodeTaskFactory.ParallelSoftwareJobCount = this.parallelSoftwareJobCount;
                     JsonEncodeObject work = this.encodeTaskFactory.Create(task);
 
                     this.instance.StartEncode(work);

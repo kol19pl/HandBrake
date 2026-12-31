@@ -25,6 +25,7 @@ namespace HandBrakeWPF.Services.Encode.Factories
     using HandBrakeWPF.Model.Filters;
     using HandBrakeWPF.Services.Encode.Model.Models.Filters;
     using HandBrakeWPF.Services.Interfaces;
+    using HandBrakeWPF.Utilities;
 
     using AudioEncoderRateType = Model.Models.AudioEncoderRateType;
     using AudioTrack = Model.Models.AudioTrack;
@@ -47,6 +48,10 @@ namespace HandBrakeWPF.Services.Encode.Factories
         private readonly IUserSettingService userSettingService;
 
         private readonly bool isEncodePath;
+
+        // Number of software (CPU) encoder jobs running at the same time. When greater
+        // than 1, each job's encoder threads are capped so parallel jobs share the CPU.
+        public int ParallelSoftwareJobCount { get; set; } = 1;
 
         public EncodeTaskFactory(IUserSettingService userSettingService, bool isEncodePath)
         {
@@ -291,6 +296,8 @@ namespace HandBrakeWPF.Services.Encode.Factories
             video.Turbo = job.TurboAnalysisPass;
             video.Options = job.ExtraAdvancedArguments;
 
+            video.Options = this.ApplyParallelThreadCap(job, video.Options);
+
             bool enableQuickSyncDecoding = userSettingService.GetUserSetting<bool>(UserSettingConstants.EnableQuickSyncDecoding);
             bool useQSVDecodeForNonQSVEnc = userSettingService.GetUserSetting<bool>(UserSettingConstants.UseQSVDecodeForNonQSVEnc);
             bool enableQsvLowPower = userSettingService.GetUserSetting<bool>(UserSettingConstants.EnableQuickSyncLowPower);
@@ -337,6 +344,139 @@ namespace HandBrakeWPF.Services.Encode.Factories
 
 
             return video;
+        }
+
+        /// <summary>
+        /// Caps the encoder thread count of software (CPU) encode jobs when several of them
+        /// run at the same time, so parallel jobs share the CPU instead of each spawning a
+        /// full set of threads. Hardware encoders are untouched. The user's own thread options
+        /// always win. Returns the options unchanged when no cap applies.
+        /// </summary>
+        private string ApplyParallelThreadCap(EncodeTask job, string options)
+        {
+            HBVideoEncoder encoder = job?.VideoEncoder;
+            if (this.ParallelSoftwareJobCount <= 1 || encoder == null || encoder.IsHardwareEncoder)
+            {
+                return options;
+            }
+
+            if (!this.userSettingService.GetUserSetting<bool>(UserSettingConstants.IntelligentParallelEncode))
+            {
+                return options;
+            }
+
+            options = options ?? string.Empty;
+
+            int cores = SystemInfo.GetCpuPhysicalCoreCount;
+            if (cores <= 0)
+            {
+                return options;
+            }
+
+            // Divide the physical cores between the parallel software jobs, but never go
+            // below 2 threads per job.
+            int threads = Math.Max(2, cores / this.ParallelSoftwareJobCount);
+
+            string threadOption;
+            if (encoder.IsSVTAV1)
+            {
+                // SVT-AV1 controls parallelism with a level (0-6), not a thread count.
+                // lp=0 means "auto" (pick a level from the machine core count), so only
+                // inject a level when the core share drops below the auto default.
+                int level = this.GetSvtAv1ParallelLevel(threads);
+                if (level >= this.GetSvtAv1DefaultLevel(cores))
+                {
+                    return options;
+                }
+
+                threadOption = "lp=" + level.ToString(CultureInfo.InvariantCulture);
+            }
+            else if (encoder.IsX264 || encoder.IsX265)
+            {
+                // frame-threads controls x264/x265 pipeline parallelism. Leave the option
+                // alone if the user set it.
+                if (options.Contains("frame-threads"))
+                {
+                    return options;
+                }
+
+                threadOption = "frame-threads=" + threads.ToString(CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                // No known thread option for this encoder.
+                return options;
+            }
+
+            return string.IsNullOrEmpty(options) ? threadOption : string.Concat(options, ":", threadOption);
+        }
+
+        /// <summary>
+        /// The level SVT-AV1 would pick automatically for a machine with the given physical
+        /// core count. Mirrors the encoder's own mapping (enc_handle.c).
+        /// </summary>
+        private int GetSvtAv1DefaultLevel(int cores)
+        {
+            if (cores <= 1)
+            {
+                return 1;
+            }
+
+            if (cores <= 2)
+            {
+                return 2;
+            }
+
+            if (cores <= 5)
+            {
+                return 3;
+            }
+
+            if (cores <= 11)
+            {
+                return 4;
+            }
+
+            if (cores <= 23)
+            {
+                return 5;
+            }
+
+            return 6;
+        }
+
+        /// <summary>
+        /// Maps a target thread count to an SVT-AV1 parallelism level (1-6), using the same
+        /// ranges the encoder uses for its automatic level.
+        /// </summary>
+        private int GetSvtAv1ParallelLevel(int threads)
+        {
+            if (threads <= 1)
+            {
+                return 1;
+            }
+
+            if (threads <= 2)
+            {
+                return 2;
+            }
+
+            if (threads <= 5)
+            {
+                return 3;
+            }
+
+            if (threads <= 11)
+            {
+                return 4;
+            }
+
+            if (threads <= 23)
+            {
+                return 5;
+            }
+
+            return 6;
         }
 
         private Audio CreateAudio(EncodeTask job)

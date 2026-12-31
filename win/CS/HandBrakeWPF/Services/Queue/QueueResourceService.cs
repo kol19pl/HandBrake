@@ -22,6 +22,29 @@ namespace HandBrakeWPF.Services.Queue
     {
         private readonly IUserSettingService userSettingService;
 
+        public class ResourceUsage
+        {
+            public int CpuInstances { get; set; }
+
+            public int QuickSyncInstances { get; set; }
+
+            public int QuickSyncLimit { get; set; }
+
+            public int NvencInstances { get; set; }
+
+            public int NvencLimit { get; set; }
+
+            public int VcnInstances { get; set; }
+
+            public int VcnLimit { get; set; }
+
+            public int MediaFoundationInstances { get; set; }
+
+            public int MediaFoundationLimit { get; set; }
+
+            public int MaxInstances { get; set; }
+        }
+
         private readonly object lockObj = new object();
 
         private readonly HashSet<Guid> qsvInstances = new HashSet<Guid>();
@@ -38,6 +61,11 @@ namespace HandBrakeWPF.Services.Queue
         private int totalVceInstances;
         private int totalNvidiaInstances;
         private int totalMfInstances; 
+
+        // Number of concurrently running software (CPU) encoder jobs. Used to cap
+        // each job's encoder threads so parallel jobs share the CPU instead of
+        // oversubscribing it.
+        private int softwareEncoderCount;
 
         public QueueResourceService(IUserSettingService userSettingService)
         {
@@ -58,6 +86,29 @@ namespace HandBrakeWPF.Services.Queue
                 {
                     return this.totalInstances.Count;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Snapshot of current hardware encoder usage, for the live queue resource display.
+        /// </summary>
+        public ResourceUsage SnapshotUsage()
+        {
+            lock (this.lockObj)
+            {
+                return new ResourceUsage
+                {
+                    CpuInstances = this.totalInstances.Count - this.qsvInstances.Count - this.nvencInstances.Count - this.vceInstances.Count - this.mfInstances.Count,
+                    QuickSyncInstances = this.qsvInstances.Count,
+                    QuickSyncLimit = this.totalQsvInstances,
+                    NvencInstances = this.nvencInstances.Count,
+                    NvencLimit = this.totalNvidiaInstances,
+                    VcnInstances = this.vceInstances.Count,
+                    VcnLimit = this.totalVceInstances,
+                    MediaFoundationInstances = this.mfInstances.Count,
+                    MediaFoundationLimit = this.totalMfInstances,
+                    MaxInstances = this.maxAllowedInstances,
+                };
             }
         }
 
@@ -92,6 +143,39 @@ namespace HandBrakeWPF.Services.Queue
 
             // ARM64 Support
             this.totalMfInstances = 1;
+        }
+
+        /// <summary>
+        /// Non-blocking check used by the intelligent scheduler: whether the resource pool for
+        /// this job currently has a free slot. Mirrors the pool limits in <see cref="GetToken"/>
+        /// without allocating a token.
+        /// </summary>
+        public bool HasResourceCapacity(EncodeTask task)
+        {
+            lock (this.lockObj)
+            {
+                if (task.VideoEncoder.IsQuickSync)
+                {
+                    return this.qsvInstances.Count < this.totalQsvInstances && this.TotalActiveInstances <= this.maxAllowedInstances;
+                }
+
+                if (task.VideoEncoder.IsNVEnc)
+                {
+                    return this.nvencInstances.Count < this.totalNvidiaInstances && this.TotalActiveInstances <= this.maxAllowedInstances;
+                }
+
+                if (task.VideoEncoder.IsVCN)
+                {
+                    return this.vceInstances.Count < this.totalVceInstances && this.TotalActiveInstances <= this.maxAllowedInstances;
+                }
+
+                if (task.VideoEncoder.IsMediaFoundation)
+                {
+                    return this.mfInstances.Count < this.totalMfInstances && this.TotalActiveInstances <= this.maxAllowedInstances;
+                }
+
+                return this.TotalActiveInstances <= this.maxAllowedInstances;
+            }
         }
 
         public Guid? GetToken(EncodeTask task)
@@ -154,6 +238,7 @@ namespace HandBrakeWPF.Services.Queue
                     {
                         Guid guid = Guid.NewGuid();
                         this.totalInstances.Add(guid);
+                        this.softwareEncoderCount++;
                         return guid;
                     }
                     else
@@ -173,6 +258,22 @@ namespace HandBrakeWPF.Services.Queue
                 vceInstances.Clear();
                 mfInstances.Clear();
                 this.totalInstances.Clear();
+                this.softwareEncoderCount = 0;
+            }
+        }
+
+        /// <summary>
+        /// Number of currently running software (CPU) encoder jobs, or 1 when
+        /// the intelligent thread cap should be ignored.
+        /// </summary>
+        public int SoftwareEncoderCount
+        {
+            get
+            {
+                lock (this.lockObj)
+                {
+                    return this.softwareEncoderCount;
+                }
             }
         }
 
@@ -216,6 +317,13 @@ namespace HandBrakeWPF.Services.Queue
                     if (this.mfInstances.Contains(unlockKey.Value))
                     {
                         this.mfInstances.Remove(unlockKey.Value);
+                    }
+                }
+                else if (!encoder.IsHardwareEncoder)
+                {
+                    if (this.softwareEncoderCount > 0)
+                    {
+                        this.softwareEncoderCount--;
                     }
                 }
             }

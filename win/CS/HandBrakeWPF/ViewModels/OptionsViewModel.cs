@@ -117,6 +117,7 @@ namespace HandBrakeWPF.ViewModels
         private bool remoteServiceEnabled;
         private bool enableQuickSyncLowPower;
         private int simultaneousEncodes;
+        private bool intelligentParallelEncode;
         private bool enableNvDecSupport;
         private bool enableAmfDecSupport;
         private bool useIsoDateFormat;
@@ -1341,7 +1342,22 @@ namespace HandBrakeWPF.ViewModels
         }
 
         public bool IsSimultaneousEncodesSupported => SystemInfo.MaximumSimultaneousInstancesSupported > 1;
-        
+
+        public bool IntelligentParallelEncode
+        {
+            get => this.intelligentParallelEncode;
+            set
+            {
+                if (value == this.intelligentParallelEncode)
+                {
+                    return;
+                }
+
+                this.intelligentParallelEncode = value;
+                this.NotifyOfPropertyChange(() => this.IntelligentParallelEncode);
+            }
+        }
+
         #region Public Methods
 
         public void Close()
@@ -1658,6 +1674,8 @@ namespace HandBrakeWPF.ViewModels
                 this.SimultaneousEncodes = 8;
             }
 
+            this.IntelligentParallelEncode = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.IntelligentParallelEncode);
+
             this.SelectedPriority = (ProcessPriority)userSettingService.GetUserSetting<int>(UserSettingConstants.ProcessPriorityInt);
 
             this.PreventSleep = userSettingService.GetUserSetting<bool>(UserSettingConstants.PreventSleep);
@@ -1935,6 +1953,7 @@ namespace HandBrakeWPF.ViewModels
             this.userSettingService.SetUserSetting(UserSettingConstants.ProcessIsolationEnabled, this.RemoteServiceEnabled);
             this.userSettingService.SetUserSetting(UserSettingConstants.ProcessIsolationPort, this.RemoteServicePort);
             this.userSettingService.SetUserSetting(UserSettingConstants.SimultaneousEncodes, this.SimultaneousEncodes);
+            this.userSettingService.SetUserSetting(UserSettingConstants.IntelligentParallelEncode, this.IntelligentParallelEncode);
             this.userSettingService.SetUserSetting(UserSettingConstants.DefaultRangeMode, this.SelectedDefaultRangeMode);
         }
 

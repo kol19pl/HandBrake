@@ -31,6 +31,7 @@ namespace HandBrakeWPF.ViewModels
     using HandBrakeWPF.Model.Options;
     using HandBrakeWPF.Properties;
     using HandBrakeWPF.Services.Interfaces;
+    using HandBrakeWPF.Services.Queue;
     using HandBrakeWPF.Services.Queue.Interfaces;
     using HandBrakeWPF.Services.Queue.Model;
     using HandBrakeWPF.Utilities;
@@ -51,6 +52,7 @@ namespace HandBrakeWPF.ViewModels
         private bool isStartTimeEnabled;
         private int startHour;
         private int startMinute;
+        private string resourceUsage;
 
         public QueueViewModel(IUserSettingService userSettingService, IQueueService queueProcessor, IErrorService errorService)
         {
@@ -109,6 +111,34 @@ namespace HandBrakeWPF.ViewModels
                 this.jobsPending = value;
                 this.NotifyOfPropertyChange(() => this.JobsPending);
             }
+        }
+
+        public string ResourceUsage
+        {
+            get => this.resourceUsage;
+
+            set
+            {
+                this.resourceUsage = value;
+                this.NotifyOfPropertyChange(() => this.ResourceUsage);
+            }
+        }
+
+        private void RefreshResourceUsage()
+        {
+            QueueResourceService.ResourceUsage usage = this.queueProcessor.GetResourceUsage();
+            this.ResourceUsage = string.Format(
+                Resources.QueueViewModel_ResourceUsage,
+                usage.CpuInstances,
+                usage.NvencInstances,
+                usage.NvencLimit,
+                usage.VcnInstances,
+                usage.VcnLimit,
+                usage.QuickSyncInstances,
+                usage.QuickSyncLimit,
+                usage.MediaFoundationInstances,
+                usage.MediaFoundationLimit,
+                usage.MaxInstances);
         }
 
         public WhenDone WhenDoneAction
@@ -300,6 +330,7 @@ namespace HandBrakeWPF.ViewModels
             // Setup the window to the correct state.
             this.IsQueueRunning = this.queueProcessor.IsProcessing;
             this.JobsPending = string.Format(Resources.QueueViewModel_JobsPending, this.queueProcessor.Count);
+            this.RefreshResourceUsage();
 
             base.OnLoad();
         }
@@ -744,6 +775,7 @@ namespace HandBrakeWPF.ViewModels
 
             this.IsQueueRunning = this.queueProcessor.IsProcessing;
             this.JobsPending = string.Format(Resources.QueueViewModel_JobsPending, this.queueProcessor.Count);
+            this.RefreshResourceUsage();
 
             this.IsSimpleView = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.SimpleQueueView);
             this.NotifyOfPropertyChange(() => this.IsSimpleView);
@@ -865,6 +897,7 @@ namespace HandBrakeWPF.ViewModels
         private void QueueManager_QueueChanged(object sender, EventArgs e)
         {
             this.JobsPending = string.Format(Resources.QueueViewModel_JobsPending, this.queueProcessor.Count);
+            this.RefreshResourceUsage();
 
             if (!queueProcessor.IsProcessing)
             {
@@ -900,6 +933,7 @@ namespace HandBrakeWPF.ViewModels
         {
             this.JobsPending = string.Format(Resources.QueueViewModel_JobsPending, this.queueProcessor.Count);
             this.IsQueueRunning = this.queueProcessor.IsProcessing;
+            this.RefreshResourceUsage();
         }
 
         private void QueueProcessor_QueuePaused(object sender, EventArgs e)

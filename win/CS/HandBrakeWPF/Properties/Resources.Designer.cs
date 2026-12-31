@@ -29,7 +29,7 @@ namespace HandBrakeWPF.Properties {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Resources() {
+        public Resources() {
         }
         
         /// <summary>
@@ -70,26 +70,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Move the original source file to the Recycle Bin after a successful encode.
-        /// </summary>
-        public static string Options_RecycleOriginalAfterEncode {
-            get {
-                return ResourceManager.GetString("Options_RecycleOriginalAfterEncode", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to This program is free software; you can redistribute it and/or
-        ///modify it under the terms of the GNU General Public License
-        ///as published by the Free Software Foundation; either version 2
-        ///of the License, or (at your option) any later version.
-        ///
-        ///This program is distributed in the hope that it will be useful,
-        ///but WITHOUT ANY WARRANTY; without even the implied warranty of
-        ///MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-        ///GNU General Public License for more details.
-        ///
-        ///You should have received a [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.  You should have received a copy of t [rest of string was truncated].
         /// </summary>
         public static string About_GPL {
             get {
@@ -152,13 +133,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You can optionally store a picture settings with this preset. There are 3 modes:
-        ///
-        ///None:  Picture settings are not stored in the preset. When loading a source, they will remain as-is within the bounds of the source resolution. This also affects Anamorphic, modulus, cropping etc.
-        ///
-        ///Custom: You can optionally set a Maximum width and Height. When doing this an encode will be less than or equal to these values. Keep Aspect Ratio will be automatically turned on.
-        ///
-        ///Source Maximum:  Always encode at the sources [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to You can optionally store a picture settings with this preset. There are 3 modes:  None:  Picture settings are not stored in the preset. When loading a source, they will remain as-is within the bounds of the source resolution. This also affects Anamorphic, modulus, cropping etc.  Custom: You can optionally set a Maximum width and Height. When doing this an encode will be less than or equal to these values. Keep Aspect Ratio will be automatically turned on.  Source Maximum:  Always encode at the sources resol [rest of string was truncated].
         /// </summary>
         public static string AddPreset_PictureSizeMode {
             get {
@@ -950,10 +925,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The number of chapters on the source media 
-        ///and the number of chapters in the input file do not match ({0} vs {1}).
-        ///
-        ///Do you still want to import the chapter names?.
+        ///   Looks up a localized string similar to The number of chapters on the source media  and the number of chapters in the input file do not match ({0} vs {1}).  Do you still want to import the chapter names?.
         /// </summary>
         public static string ChaptersViewModel_ValidateImportedChapters_ChapterCountMismatch {
             get {
@@ -962,10 +934,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The number of chapters on the source media 
-        ///and the number of chapters in the input file do not match ({0} vs {1}).
-        ///
-        ///Do you still want to import the chapter names?.
+        ///   Looks up a localized string similar to The number of chapters on the source media  and the number of chapters in the input file do not match ({0} vs {1}).  Do you still want to import the chapter names?.
         /// </summary>
         public static string ChaptersViewModel_ValidateImportedChapters_ChapterCountMismatchMsg {
             get {
@@ -983,12 +952,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The reported duration of the chapters on the source media 
-        ///and the duration of chapters in the input file differ greatly.
-        ///
-        ///It is very likely that this chapter file was produced from a different source media.
-        ///
-        ///Are you sure you want to import the chapter names?.
+        ///   Looks up a localized string similar to The reported duration of the chapters on the source media  and the duration of chapters in the input file differ greatly.  It is very likely that this chapter file was produced from a different source media.  Are you sure you want to import the chapter names?.
         /// </summary>
         public static string ChaptersViewModel_ValidateImportedChapters_ChapterDurationMismatchMsg {
             get {
@@ -1393,8 +1357,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The folder you are trying to write to does not exist. Would you like HandBrake to create the following folder?
-        ///{0}.
+        ///   Looks up a localized string similar to The folder you are trying to write to does not exist. Would you like HandBrake to create the following folder? {0}.
         /// </summary>
         public static string DirectoryUtils_CreateFolderMsg {
             get {
@@ -2015,9 +1978,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Would you like to allow HandBrake to automatically check for updates?
-        ///
-        ///You can change your choice at any time by changing the options in Preferences -&gt; General -&gt; Check for Updates.
+        ///   Looks up a localized string similar to Would you like to allow HandBrake to automatically check for updates?  You can change your choice at any time by changing the options in Preferences -&gt; General -&gt; Check for Updates.
         /// </summary>
         public static string FirstRun_EnableUpdateCheck {
             get {
@@ -2296,10 +2257,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There are jobs on the queue with the same destination path. Please choose a different path for this job.
-        /// 
-        ///You may wish to configure the automatic file naming options in &quot;Tools Menu -&gt; Preferences -&gt; Output Files&quot;
-        ///.
+        ///   Looks up a localized string similar to There are jobs on the queue with the same destination path. Please choose a different path for this job.   You may wish to configure the automatic file naming options in &quot;Tools Menu -&gt; Preferences -&gt; Output Files&quot; .
         /// </summary>
         public static string Main_DuplicateDestinationOnQueue {
             get {
@@ -2326,11 +2284,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your destination directory is low on diskspace. 
-        ///
-        ///You can configure the level at which this alert appears in preferences. 
-        ///
-        ///Do you wish to continue? .
+        ///   Looks up a localized string similar to Your destination directory is low on diskspace.   You can configure the level at which this alert appears in preferences.   Do you wish to continue? .
         /// </summary>
         public static string Main_LowDiskspace {
             get {
@@ -2438,8 +2392,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The preset may be corrupted or from an older version of HandBrake which is not supported. 
-        ///Presets from older versions must be re-created in the current version..
+        ///   Looks up a localized string similar to The preset may be corrupted or from an older version of HandBrake which is not supported.  Presets from older versions must be re-created in the current version..
         /// </summary>
         public static string Main_PresetImportFailedSolution {
             get {
@@ -2484,9 +2437,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to HandBrake has determined your built-in presets are out of date... These presets will now be updated.
-        ///Your custom presets have not been updated so you may have to re-create these by deleting and re-adding them. 
-        ///The previous user_presets.xml file was backed up..
+        ///   Looks up a localized string similar to HandBrake has determined your built-in presets are out of date... These presets will now be updated. Your custom presets have not been updated so you may have to re-create these by deleting and re-adding them.  The previous user_presets.xml file was backed up..
         /// </summary>
         public static string Main_PresetUpdateNotification {
             get {
@@ -2531,10 +2482,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The file &apos;{0}&apos; already exists!
-        ///Would you like to overwrite it?
-        ///
-        ///Hint: File overwrite behaviour can be controlled in preferences. .
+        ///   Looks up a localized string similar to The file &apos;{0}&apos; already exists! Would you like to overwrite it?  Hint: File overwrite behaviour can be controlled in preferences. .
         /// </summary>
         public static string Main_QueueOverwritePrompt {
             get {
@@ -2624,12 +2572,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to HandBrake will not be able to encode the selected source as it did not find a valid source with titles to encode. This could be due to one of the following reasons:
-        ///
-        ///- The duration of each source title is below the &quot;Minimum Title Duration&quot; threshold option in &apos;Preferences &gt; Advanced&apos;. 
-        ///- The source file is not a valid video file or is in a format that HandBrake does not support.
-        ///- You may not have read access to the file or another application may have a lock on the file. 
-        ///- The source may be copy prot [rest of string was truncated]&quot;;.
+        ///   Looks up a localized string similar to HandBrake will not be able to encode the selected source as it did not find a valid source with titles to encode. This could be due to one of the following reasons:  - The duration of each source title is below the &quot;Minimum Title Duration&quot; threshold option in &apos;Preferences &gt; Advanced&apos;.  - The source file is not a valid video file or is in a format that HandBrake does not support. - You may not have read access to the file or another application may have a lock on the file.  - The source may be copy protected [rest of string was truncated].
         /// </summary>
         public static string Main_ScanNoTitlesFoundMessage {
             get {
@@ -3655,10 +3598,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An error was detected in the File Browser Dialog. 
-        ///
-        ///- Please note, long file paths are not fully supported. Please keep file paths shorter than 255 characters. 
-        ///- The last used directory for this window, has been reset to prevent errors the next time you try to scan a file..
+        ///   Looks up a localized string similar to An error was detected in the File Browser Dialog.   - Please note, long file paths are not fully supported. Please keep file paths shorter than 255 characters.  - The last used directory for this window, has been reset to prevent errors the next time you try to scan a file..
         /// </summary>
         public static string MainViewModel_FilePathSelectError {
             get {
@@ -4594,6 +4534,15 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Move the original source file to the Recycle Bin after a successful encode.
+        /// </summary>
+        public static string Options_RecycleOriginalAfterEncode {
+            get {
+                return ResourceManager.GetString("Options_RecycleOriginalAfterEncode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You can find out about the latest changes to HandBrake at:.
         /// </summary>
         public static string Options_ReleaseNotesDesc {
@@ -4774,8 +4723,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This path is used for the video preview feature only.
-        ///VLC and MPC-HC are supported. Other players may also work but are not validated..
+        ///   Looks up a localized string similar to This path is used for the video preview feature only. VLC and MPC-HC are supported. Other players may also work but are not validated..
         /// </summary>
         public static string Options_VideoPreviewPath {
             get {
@@ -5036,8 +4984,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Replacement Options:
-        ///You can drag/drop or enter the text above..
+        ///   Looks up a localized string similar to Replacement Options: You can drag/drop or enter the text above..
         /// </summary>
         public static string OptionsView_FormatOptions {
             get {
@@ -5046,13 +4993,29 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hardware encoding support is currently disabled. If you did not start HandBrake with the &quot;--no-hardware&quot; option, please make sure you are running up-to-date drivers for all graphics adaptors in this system.
-        ///
-        ///This will not impact any of the software encoders..
+        ///   Looks up a localized string similar to Hardware encoding support is currently disabled. If you did not start HandBrake with the &quot;--no-hardware&quot; option, please make sure you are running up-to-date drivers for all graphics adaptors in this system.  This will not impact any of the software encoders..
         /// </summary>
         public static string OptionsView_HardwareDetectFailed {
             get {
                 return ResourceManager.GetString("OptionsView_HardwareDetectFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Intelligent parallel encoding.
+        /// </summary>
+        public static string OptionsView_IntelligentParallelEncode {
+            get {
+                return ResourceManager.GetString("OptionsView_IntelligentParallelEncode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When enabled, jobs are started in an order that maximises parallelism: jobs using different encoders (CPU, NVENC, AMD VCN, QSV) can encode at the same time, even if a later job in the queue uses a different resource. Jobs waiting on a busy encoder stay queued until its slot frees up..
+        /// </summary>
+        public static string OptionsView_IntelligentParallelEncode_Warning {
+            get {
+                return ResourceManager.GetString("OptionsView_IntelligentParallelEncode_Warning", resourceCulture);
             }
         }
         
@@ -5516,8 +5479,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to - Make sure there are no pending encodes in the queue. 
-        ///- Backup or make a note of any custom presets you have created as they may not be fully compatible with newer versions..
+        ///   Looks up a localized string similar to - Make sure there are no pending encodes in the queue.  - Backup or make a note of any custom presets you have created as they may not be fully compatible with newer versions..
         /// </summary>
         public static string OptionsViewModel_UpdateNotice {
             get {
@@ -6156,10 +6118,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The preset you are trying to import is from a different version of HandBrake. 
-        /// It may not be possible to import all the values from this preset. 
-        ///
-        ///Do you wish to proceed?.
+        ///   Looks up a localized string similar to The preset you are trying to import is from a different version of HandBrake.   It may not be possible to import all the values from this preset.   Do you wish to proceed?.
         /// </summary>
         public static string Preset_OldVersion_Message {
             get {
@@ -6330,11 +6289,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The preset you have selected is not available for use on this system.
-        ///
-        ///This is typically an indication that your system does not support the hardware required to utilise it.
-        ///
-        ///Please choose a different preset..
+        ///   Looks up a localized string similar to The preset you have selected is not available for use on this system.  This is typically an indication that your system does not support the hardware required to utilise it.  Please choose a different preset..
         /// </summary>
         public static string Presets_NotAvailableForUse {
             get {
@@ -6343,8 +6298,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to HandBrake is unable to upgrade your presets file to a new version format.
-        ///Your preset file will be archived and new one created. You will need to re-create your own presets..
+        ///   Looks up a localized string similar to HandBrake is unable to upgrade your presets file to a new version format. Your preset file will be archived and new one created. You will need to re-create your own presets..
         /// </summary>
         public static string Presets_PresetForceReset {
             get {
@@ -6398,9 +6352,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your presets file contained built-in presets. The import function does not support importing these. Please use &apos;Presets Menu -&gt; Reset Built In-Presets&apos; to restore the standard presets.
-        ///
-        ///Where supported, any user presets will have been imported..
+        ///   Looks up a localized string similar to Your presets file contained built-in presets. The import function does not support importing these. Please use &apos;Presets Menu -&gt; Reset Built In-Presets&apos; to restore the standard presets.  Where supported, any user presets will have been imported..
         /// </summary>
         public static string PresetService_ImportingBuiltInWarning {
             get {
@@ -6418,9 +6370,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to HandBrake was unable to load your presets file. It may have been from an older unsupported version of HandBrake or corrupted. 
-        ///
-        ///Your old presets file was archived to:.
+        ///   Looks up a localized string similar to HandBrake was unable to load your presets file. It may have been from an older unsupported version of HandBrake or corrupted.   Your old presets file was archived to:.
         /// </summary>
         public static string PresetService_UnableToLoadPresets {
             get {
@@ -6699,8 +6649,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Duplicate jobs were detected in the queue file that you are trying to import. Do you wish to overwrite the existing records? 
-        ///This will also stop any existing running jobs..
+        ///   Looks up a localized string similar to Duplicate jobs were detected in the queue file that you are trying to import. Do you wish to overwrite the existing records?  This will also stop any existing running jobs..
         /// </summary>
         public static string QueueService_DuplicatesQuestion {
             get {
@@ -7393,9 +7342,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The queue currently has jobs which are in a Cancelled or Errored State. These will be cleared when the queue starts.  
-        ///
-        ///Do you wish to proceed?.
+        ///   Looks up a localized string similar to The queue currently has jobs which are in a Cancelled or Errored State. These will be cleared when the queue starts.    Do you wish to proceed?.
         /// </summary>
         public static string QueueViewModel_CancelErrorWillBeCleared {
             get {
@@ -7413,8 +7360,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Are you sure you want to delete the selected jobs?
-        ///No encoded files will be deleted with this operation. .
+        ///   Looks up a localized string similar to Are you sure you want to delete the selected jobs? No encoded files will be deleted with this operation. .
         /// </summary>
         public static string QueueViewModel_DelSelectedJobConfirmation {
             get {
@@ -7450,8 +7396,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Encoding: Pass {0} of {1},  {2:00.00}%, FPS: {3:000.0},  Avg FPS: {4:000.0}
-        ///Time Remaining: {5},  Elapsed: {6} {7}.
+        ///   Looks up a localized string similar to Encoding: Pass {0} of {1},  {2:00.00}%, FPS: {3:000.0},  Avg FPS: {4:000.0} Time Remaining: {5},  Elapsed: {6} {7}.
         /// </summary>
         public static string QueueViewModel_EncodeStatusChanged_StatusLabel {
             get {
@@ -7469,8 +7414,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The file may be corrupted or from an earlier version of HandBrake. 
-        ///Only queue files from the current version are supported..
+        ///   Looks up a localized string similar to The file may be corrupted or from an earlier version of HandBrake.  Only queue files from the current version are supported..
         /// </summary>
         public static string QueueViewModel_ImportFailSolution {
             get {
@@ -7619,6 +7563,15 @@ namespace HandBrakeWPF.Properties {
         public static string QueueViewModel_QueueStatusDisplay {
             get {
                 return ResourceManager.GetString("QueueViewModel_QueueStatusDisplay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Resources — CPU: {0}  NVENC: {1}/{2}  VCN: {3}/{4}  QSV: {5}/{6}  MF: {7}/{8}  Max: {9}.
+        /// </summary>
+        public static string QueueViewModel_ResourceUsage {
+            get {
+                return ResourceManager.GetString("QueueViewModel_ResourceUsage", resourceCulture);
             }
         }
         
@@ -7812,8 +7765,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An Encode is currently running. Exiting HandBrake will stop this encode.
-        ///Are you sure you wish to exit HandBrake?.
+        ///   Looks up a localized string similar to An Encode is currently running. Exiting HandBrake will stop this encode. Are you sure you wish to exit HandBrake?.
         /// </summary>
         public static string ShellViewModel_CanClose {
             get {
@@ -8020,11 +7972,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hardware encoding support has been disabled as it is a common cause of start-up issues.
-        ///- Please try restarting HandBrake. 
-        ///- If the problem persists, it may be an out-of-date graphics card driver (onboard or discrete) that is causing the problem.
-        ///
-        ///Hardware encoding support can be re-enabled in preferences. .
+        ///   Looks up a localized string similar to Hardware encoding support has been disabled as it is a common cause of start-up issues. - Please try restarting HandBrake.  - If the problem persists, it may be an out-of-date graphics card driver (onboard or discrete) that is causing the problem.  Hardware encoding support can be re-enabled in preferences. .
         /// </summary>
         public static string Startup_UnableToStartInfo {
             get {
@@ -8204,10 +8152,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The system was unable to play this file. 
-        ///
-        ///Please note certain codecs such as AV1 or HEVC require the Microsoft AV1 or HEVC codec plugins from the Microsoft Store to play.
-        ///Alternatively, check the &quot;Use External Player&quot; checkbox below..
+        ///   Looks up a localized string similar to The system was unable to play this file.   Please note certain codecs such as AV1 or HEVC require the Microsoft AV1 or HEVC codec plugins from the Microsoft Store to play. Alternatively, check the &quot;Use External Player&quot; checkbox below..
         /// </summary>
         public static string StaticPreviewViewModel_MediaError {
             get {
@@ -8216,9 +8161,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to encode a preview. The application is currently busy encoding another file.
-        ///
-        ///To allow multiple simultaneous encodes, turn on &quot;Process Isolation&quot; in Tools Menu -&gt; Preferences -&gt; Advanced -&gt; Process Isolation -&gt; &quot;Run each queued job in a separate worker process&quot;..
+        ///   Looks up a localized string similar to Unable to encode a preview. The application is currently busy encoding another file.  To allow multiple simultaneous encodes, turn on &quot;Process Isolation&quot; in Tools Menu -&gt; Preferences -&gt; Advanced -&gt; Process Isolation -&gt; &quot;Run each queued job in a separate worker process&quot;..
         /// </summary>
         public static string StaticPreviewViewModel_MultipleEncodes {
             get {
@@ -8353,10 +8296,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to None - Only tracks where the container does not support the format will be burned in.
-        ///Foreign Audio Track - The Foreign Audio track will be burned in if available. 
-        ///First Track - The first track will be burned in.
-        ///Foreign Audio Preferred, else First - If the foreign audio track exists, it will be burned in, otherwise the first track will be chosen..
+        ///   Looks up a localized string similar to None - Only tracks where the container does not support the format will be burned in. Foreign Audio Track - The Foreign Audio track will be burned in if available.  First Track - The first track will be burned in. Foreign Audio Preferred, else First - If the foreign audio track exists, it will be burned in, otherwise the first track will be chosen..
         /// </summary>
         public static string Subtitles_BurnInBehaviourModes {
             get {
@@ -8365,11 +8305,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to WebM in HandBrake only supports burned subtitles.
-        ///
-        ///You should change your subtitle selections.
-        ///
-        ///If you continue, your non-burned subtitles will be lost..
+        ///   Looks up a localized string similar to WebM in HandBrake only supports burned subtitles.  You should change your subtitle selections.  If you continue, your non-burned subtitles will be lost..
         /// </summary>
         public static string Subtitles_WebmSubtitleIncompatibilityError {
             get {
@@ -8531,9 +8467,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There were no subtitle tracks added. 
-        ///
-        ///This may be due to limitations of the file container you have selected. Please see our subtitle help documentation for more information..
+        ///   Looks up a localized string similar to There were no subtitle tracks added.   This may be due to limitations of the file container you have selected. Please see our subtitle help documentation for more information..
         /// </summary>
         public static string SubtitleView_NoSubtitlesAdded {
             get {
@@ -8558,9 +8492,9 @@ namespace HandBrakeWPF.Properties {
                 return ResourceManager.GetString("SubtitleViewModel_ForeignAudioSearch", resourceCulture);
             }
         }
-
+        
         /// <summary>
-        ///   Looks up a localized string similar to Choose the subtitle language for imported subtitle files..
+        ///   Looks up a localized string similar to Subtitle language.
         /// </summary>
         public static string SubtitleViewModel_ImportLanguage {
             get {
@@ -8821,8 +8755,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0}
-        ///Encoding {1} jobs.
+        ///   Looks up a localized string similar to {0} Encoding {1} jobs.
         /// </summary>
         public static string TaskTrayStatusManyTitle {
             get {
@@ -8831,8 +8764,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0}
-        ///Encoding 1 Job.
+        ///   Looks up a localized string similar to {0} Encoding 1 Job.
         /// </summary>
         public static string TaskTrayStatusTitle {
             get {
@@ -8949,8 +8881,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The full list of encoder parameters: 
-        ///{0}.
+        ///   Looks up a localized string similar to The full list of encoder parameters:  {0}.
         /// </summary>
         public static string Video_EncoderExtraArgs {
             get {
@@ -8986,12 +8917,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A value of 0 means lossless and will result in a file size that is larger than the original source, 
-        ///unless the source was also lossless. 
-        ///
-        ///x264 and x265&apos;s scale is logarithmic and lower values correspond to higher quality. 
-        ///
-        ///So small increases in value will result in progressively larger increases in the resulting file size..
+        ///   Looks up a localized string similar to A value of 0 means lossless and will result in a file size that is larger than the original source,  unless the source was also lossless.   x264 and x265&apos;s scale is logarithmic and lower values correspond to higher quality.   So small increases in value will result in progressively larger increases in the resulting file size..
         /// </summary>
         public static string Video_LosslessWarningTooltip {
             get {
@@ -9018,9 +8944,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Reduce decoder CPU usage.
-        ///
-        ///Set this if your device is struggling to play the output. (i.e. dropped frames).
+        ///   Looks up a localized string similar to Reduce decoder CPU usage.  Set this if your device is struggling to play the output. (i.e. dropped frames).
         /// </summary>
         public static string Video_x264FastDecode {
             get {

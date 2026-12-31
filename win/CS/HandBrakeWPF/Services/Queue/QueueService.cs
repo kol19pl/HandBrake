@@ -63,10 +63,12 @@ namespace HandBrakeWPF.Services.Queue
         private readonly object queueFileLock = new object();
 
         private readonly QueueResourceService hardwareResourceManager;
+        private readonly QueueScheduler scheduler = new QueueScheduler();
 
         private int allowedInstances;
         private int jobIdCounter = 0;
         private bool processIsolationEnabled;
+        private bool intelligentSchedulingEnabled;
 
         private EncodeTaskFactory encodeTaskFactory;
 
@@ -88,10 +90,21 @@ namespace HandBrakeWPF.Services.Queue
 
             this.allowedInstances = this.userSettingService.GetUserSetting<int>(UserSettingConstants.SimultaneousEncodes);
             this.processIsolationEnabled = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.ProcessIsolationEnabled);
+            this.intelligentSchedulingEnabled = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.IntelligentParallelEncode);
 
             this.encodeTaskFactory = new EncodeTaskFactory(this.userSettingService, true);
 
             this.hardwareResourceManager.Init();
+
+            this.userSettingService.SettingChanged += this.UserSettingService_SettingChanged;
+        }
+
+        private void UserSettingService_SettingChanged(object sender, HandBrakeWPF.EventArgs.SettingChangedEventArgs e)
+        {
+            if (e.Key == UserSettingConstants.IntelligentParallelEncode)
+            {
+                this.intelligentSchedulingEnabled = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.IntelligentParallelEncode);
+            }
         }
 
         public event EventHandler<QueueProgressEventArgs> JobProcessingStarted;
@@ -416,7 +429,20 @@ namespace HandBrakeWPF.Services.Queue
             {
                 if (this.queue.Count > 0)
                 {
-                    QueueTask task = this.queue.FirstOrDefault(q => q.Status == QueueItemStatus.Waiting);
+                    QueueTask task;
+                    if (this.intelligentSchedulingEnabled)
+                    {
+                        // Intelligent scheduling: prefer the earliest job whose resource pool
+                        // (CPU / NVENC / VCN / QSV / MF) has a free slot, so jobs on different
+                        // hardware can encode in parallel regardless of queue position.
+                        List<QueueTask> waiting = this.queue.Where(q => q.Status == QueueItemStatus.Waiting && q.TaskType == QueueTaskType.EncodeTask).ToList();
+                        task = this.scheduler.SelectNextJob(waiting, t => this.hardwareResourceManager.HasResourceCapacity(t.Task));
+                    }
+                    else
+                    {
+                        task = this.queue.FirstOrDefault(q => q.Status == QueueItemStatus.Waiting);
+                    }
+
                     if (task != null && task.TaskType == QueueTaskType.EncodeTask)
                     {
                         task.TaskToken = this.hardwareResourceManager.GetToken(task.Task);
@@ -656,6 +682,11 @@ namespace HandBrakeWPF.Services.Queue
             return statuses;
         }
 
+        public QueueResourceService.ResourceUsage GetResourceUsage()
+        {
+            return this.hardwareResourceManager.SnapshotUsage();
+        }
+
         public List<string> GetActiveJobDestinationDirectories()
         {
             List<string> directories = new List<string>();
@@ -769,7 +800,9 @@ namespace HandBrakeWPF.Services.Queue
                 }
 
                 this.jobIdCounter = this.jobIdCounter + 1;
-                IEncode libEncode = new LibEncode(this.userSettingService, this.logInstanceManager, this.jobIdCounter, this.portService);
+                job.Task.QueueJobId = this.jobIdCounter;
+                LibEncode libEncode = new LibEncode(this.userSettingService, this.logInstanceManager, this.jobIdCounter, this.portService);
+                libEncode.ParallelSoftwareJobCount = this.intelligentSchedulingEnabled ? this.hardwareResourceManager.SoftwareEncoderCount : 1;
                 ActiveJob activeJob = new ActiveJob(job, libEncode);
                 activeJob.JobFinished += this.ActiveJob_JobFinished;
                 activeJob.JobStatusUpdated += this.ActiveJob_JobStatusUpdated;

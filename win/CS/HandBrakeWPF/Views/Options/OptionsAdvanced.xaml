@@ -193,6 +193,9 @@
                 <TextBox Text="{Binding RemoteServicePort}" Width="120" IsEnabled="{Binding RemoteServiceEnabled}"  />
             </StackPanel>
 
+            <CheckBox Content="{x:Static Properties:Resources.OptionsView_IntelligentParallelEncode}" IsChecked="{Binding IntelligentParallelEncode}" IsEnabled="{Binding RemoteServiceEnabled}" Margin="0,10,0,0" />
+            <TextBlock Text="{x:Static Properties:Resources.OptionsView_IntelligentParallelEncode_Warning}" TextWrapping="Wrap" Style="{StaticResource subText}" Margin="20,4,0,0" IsEnabled="{Binding RemoteServiceEnabled}" />
+
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0" IsEnabled="{Binding IsSimultaneousEncodesSupported}" >
                 <TextBlock Text="{x:Static Properties:Resources.OptionsView_SimultaneousEncodes}" Width="300" TextWrapping="Wrap" VerticalAlignment="Center"/>
                 <ComboBox ItemsSource="{Binding SimultaneousEncodesList}" SelectedItem="{Binding SimultaneousEncodes}" IsEnabled="{Binding RemoteServiceEnabled}" />
