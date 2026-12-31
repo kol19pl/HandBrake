@@ -435,8 +435,13 @@ namespace HandBrakeWPF.Services.Queue
                         // Intelligent scheduling: prefer the earliest job whose resource pool
                         // (CPU / NVENC / VCN / QSV / MF) has a free slot, so jobs on different
                         // hardware can encode in parallel regardless of queue position.
+                        // Hardware encoder jobs get first pick of a free slot, so a GPU encode
+                        // at the back of the queue is not starved by a long run of CPU jobs.
                         List<QueueTask> waiting = this.queue.Where(q => q.Status == QueueItemStatus.Waiting && q.TaskType == QueueTaskType.EncodeTask).ToList();
-                        task = this.scheduler.SelectNextJob(waiting, t => this.hardwareResourceManager.HasResourceCapacity(t.Task));
+                        task = this.scheduler.SelectNextJob(
+                            waiting,
+                            t => this.hardwareResourceManager.HasResourceCapacity(t.Task),
+                            t => t.Task.VideoEncoder != null && t.Task.VideoEncoder.IsHardwareEncoder);
                     }
                     else
                     {
