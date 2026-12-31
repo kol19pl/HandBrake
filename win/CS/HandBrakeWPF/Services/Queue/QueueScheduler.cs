@@ -23,13 +23,13 @@ namespace HandBrakeWPF.Services.Queue
         ///    (NVENC / VCN / QSV / MF) encodes run in parallel with CPU jobs even when a
         ///    long run of CPU jobs sits ahead of them in the queue.
         /// 2. Earliest job (CPU or hardware) whose resource pool has a free slot.
-        /// 3. Earliest waiting job, so the caller can handle the busy state (the queue
-        ///    normally waits and retries, matching the previous behaviour).
+        /// 3. Nothing: returns null so the caller waits and retries instead of starting a
+        ///    job whose resource pool is full.
         /// </summary>
         /// <param name="waiting">Waiting encode jobs, in user-defined queue order.</param>
         /// <param name="isResourceFree">Returns true when the job's resource pool has a free slot.</param>
         /// <param name="isHardware">Returns true when the job uses a hardware encoder.</param>
-        /// <returns>The job to start, or null when there is nothing to start.</returns>
+        /// <returns>The job to start, or null when every waiting job's pool is full.</returns>
         public QueueTask SelectNextJob(IList<QueueTask> waiting, System.Func<QueueTask, bool> isResourceFree, System.Func<QueueTask, bool> isHardware)
         {
             if (waiting == null || isResourceFree == null || isHardware == null)
@@ -67,17 +67,8 @@ namespace HandBrakeWPF.Services.Queue
                 }
             }
 
-            // Third pass: nothing is free right now. Fall back to the earliest waiting job
-            // so the caller can decide how to handle the busy state (the queue normally
-            // waits and retries, matching the previous behaviour).
-            foreach (QueueTask task in waiting)
-            {
-                if (task != null && task.TaskType == QueueTaskType.EncodeTask)
-                {
-                    return task;
-                }
-            }
-
+            // Every waiting job's resource pool is full. Return null so the caller waits and
+            // retries on the next poll instead of starting a job that cannot run yet.
             return null;
         }
     }

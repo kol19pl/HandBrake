@@ -5317,6 +5317,15 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to With intelligent parallel encoding enabled, this setting limits only CPU (software) encodes. Hardware encoders (NVENC, AMD VCN, QSV, Media Foundation) run up to their own real limits in addition to these..
+        /// </summary>
+        public static string OptionsView_SimultaneousEncodes_IntelligentNote {
+            get {
+                return ResourceManager.GetString("OptionsView_SimultaneousEncodes_IntelligentNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Notice: This is the upper limit of simultaneous jobs. Hardware limitations may take effect which lowers the actual number of simultaneous jobs during encoding. Setting will only take effect on the next queue batch or app restart..
         /// </summary>
         public static string OptionsView_SimultaneousHardwareLimitNotice {

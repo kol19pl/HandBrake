@@ -57,6 +57,8 @@ namespace HandBrakeWPF.Services.Queue
         private int intelGpuCounter = -1; // Always default to the first card when allocating. 
 
         private int maxAllowedInstances;
+        private int cpuSlotsLimit;
+        private bool intelligentSchedulingEnabled;
         private int totalQsvInstances;
         private int totalVceInstances;
         private int totalNvidiaInstances;
@@ -114,19 +116,25 @@ namespace HandBrakeWPF.Services.Queue
 
         public void Init()
         {
-            this.maxAllowedInstances = this.userSettingService.GetUserSetting<int>(UserSettingConstants.SimultaneousEncodes);
+            this.intelligentSchedulingEnabled = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.IntelligentParallelEncode);
+            this.cpuSlotsLimit = this.userSettingService.GetUserSetting<int>(UserSettingConstants.SimultaneousEncodes);
 
             // Whether using hardware or not, some CPU is needed so don't allow more jobs than CPU.
-            if (this.maxAllowedInstances > Utilities.SystemInfo.MaximumSimultaneousInstancesSupported)
+            if (this.cpuSlotsLimit > Utilities.SystemInfo.MaximumSimultaneousInstancesSupported)
             {
-                this.maxAllowedInstances = Utilities.SystemInfo.MaximumSimultaneousInstancesSupported;
+                this.cpuSlotsLimit = Utilities.SystemInfo.MaximumSimultaneousInstancesSupported;
             }
+
+            // Legacy global limit. Only used when intelligent scheduling is off; when it is on
+            // the setting is reinterpreted as the maximum number of CPU (software) encodes and
+            // hardware pools are capped by their real limits instead.
+            this.maxAllowedInstances = this.cpuSlotsLimit;
 
             // Allow QSV adapter scaling. 
             this.qsvGpus = HandBrakeEncoderHelpers.GetQsvAdaptorList();
             this.totalQsvInstances = this.qsvGpus.Count * 2; // Allow two instances per GPU
 
-            if (this.maxAllowedInstances == 1)
+            if (!this.intelligentSchedulingEnabled && this.cpuSlotsLimit == 1)
             {
                 this.totalQsvInstances = 1;
                 this.totalNvidiaInstances = 1;
@@ -156,26 +164,68 @@ namespace HandBrakeWPF.Services.Queue
             {
                 if (task.VideoEncoder.IsQuickSync)
                 {
-                    return this.qsvInstances.Count < this.totalQsvInstances && this.TotalActiveInstances <= this.maxAllowedInstances;
+                    return this.PoolHasCapacity(task);
                 }
 
                 if (task.VideoEncoder.IsNVEnc)
                 {
-                    return this.nvencInstances.Count < this.totalNvidiaInstances && this.TotalActiveInstances <= this.maxAllowedInstances;
+                    return this.PoolHasCapacity(task);
                 }
 
                 if (task.VideoEncoder.IsVCN)
                 {
-                    return this.vceInstances.Count < this.totalVceInstances && this.TotalActiveInstances <= this.maxAllowedInstances;
+                    return this.PoolHasCapacity(task);
                 }
 
                 if (task.VideoEncoder.IsMediaFoundation)
                 {
-                    return this.mfInstances.Count < this.totalMfInstances && this.TotalActiveInstances <= this.maxAllowedInstances;
+                    return this.PoolHasCapacity(task);
                 }
 
-                return this.TotalActiveInstances <= this.maxAllowedInstances;
+                // Software (CPU) encode. When intelligent scheduling is on the SimultaneousEncodes
+                // setting caps the number of CPU jobs; hardware jobs are not counted against it.
+                return this.intelligentSchedulingEnabled
+                    ? this.softwareEncoderCount < this.cpuSlotsLimit
+                    : this.TotalActiveInstances <= this.maxAllowedInstances;
             }
+        }
+
+        /// <summary>
+        /// Whether the hardware pool for the given task has a free slot. Mirrors the pool
+        /// checks in <see cref="GetToken"/> without allocating a token. When intelligent
+        /// scheduling is on, hardware pools are capped by their real limits only.
+        /// </summary>
+        private bool PoolHasCapacity(EncodeTask task)
+        {
+            int poolCount;
+            int poolLimit;
+            if (task.VideoEncoder.IsQuickSync)
+            {
+                poolCount = this.qsvInstances.Count;
+                poolLimit = this.totalQsvInstances;
+            }
+            else if (task.VideoEncoder.IsNVEnc)
+            {
+                poolCount = this.nvencInstances.Count;
+                poolLimit = this.totalNvidiaInstances;
+            }
+            else if (task.VideoEncoder.IsVCN)
+            {
+                poolCount = this.vceInstances.Count;
+                poolLimit = this.totalVceInstances;
+            }
+            else
+            {
+                poolCount = this.mfInstances.Count;
+                poolLimit = this.totalMfInstances;
+            }
+
+            if (poolCount >= poolLimit)
+            {
+                return false;
+            }
+
+            return this.intelligentSchedulingEnabled || this.TotalActiveInstances <= this.maxAllowedInstances;
         }
 
         public Guid? GetToken(EncodeTask task)
@@ -184,7 +234,7 @@ namespace HandBrakeWPF.Services.Queue
             {
                 if (task.VideoEncoder.IsQuickSync)
                 {
-                    if (this.qsvInstances.Count < this.totalQsvInstances && this.TotalActiveInstances <= this.maxAllowedInstances)
+                    if (this.PoolHasCapacity(task))
                     {
                         this.AllocateIntelGPU(task);
 
@@ -198,7 +248,7 @@ namespace HandBrakeWPF.Services.Queue
                 }
                 else if (task.VideoEncoder.IsNVEnc)
                 {
-                    if (this.nvencInstances.Count < this.totalNvidiaInstances && this.TotalActiveInstances <= this.maxAllowedInstances)
+                    if (this.PoolHasCapacity(task))
                     {
                         Guid guid = Guid.NewGuid();
                         this.nvencInstances.Add(guid);
@@ -210,7 +260,7 @@ namespace HandBrakeWPF.Services.Queue
                 }
                 else if (task.VideoEncoder.IsVCN)
                 {
-                    if (this.vceInstances.Count < this.totalVceInstances && this.TotalActiveInstances <= this.maxAllowedInstances)
+                    if (this.PoolHasCapacity(task))
                     {
                         Guid guid = Guid.NewGuid();
                         this.vceInstances.Add(guid);
@@ -222,7 +272,7 @@ namespace HandBrakeWPF.Services.Queue
                 }
                 else if (task.VideoEncoder.IsMediaFoundation)
                 {
-                    if (this.mfInstances.Count < this.totalMfInstances && this.TotalActiveInstances <= this.maxAllowedInstances)
+                    if (this.PoolHasCapacity(task))
                     {
                         Guid guid = Guid.NewGuid();
                         this.mfInstances.Add(guid);
@@ -234,7 +284,11 @@ namespace HandBrakeWPF.Services.Queue
                 }
                 else
                 {
-                    if (this.TotalActiveInstances <= this.maxAllowedInstances)
+                    bool hasCapacity = this.intelligentSchedulingEnabled
+                        ? this.softwareEncoderCount < this.cpuSlotsLimit
+                        : this.TotalActiveInstances <= this.maxAllowedInstances;
+
+                    if (hasCapacity)
                     {
                         Guid guid = Guid.NewGuid();
                         this.totalInstances.Add(guid);

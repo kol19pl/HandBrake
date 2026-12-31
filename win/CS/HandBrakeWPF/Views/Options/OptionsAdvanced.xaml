@@ -206,6 +206,9 @@
                                        TextWrapping="Wrap" Style="{StaticResource subText}" />
 
                 <TextBlock Text="{x:Static Properties:Resources.OptionsView_NotSupported}" Visibility="{Binding IsSimultaneousEncodesSupported, Converter={StaticResource boolToVisConverter}, ConverterParameter=true}" />
+
+                <TextBlock Text="{x:Static Properties:Resources.OptionsView_SimultaneousEncodes_IntelligentNote}" Visibility="{Binding IntelligentParallelEncode, Converter={StaticResource boolToVisConverter}}"
+                                       TextWrapping="Wrap" Style="{StaticResource subText}" />
             </StackPanel>
 
         </StackPanel>

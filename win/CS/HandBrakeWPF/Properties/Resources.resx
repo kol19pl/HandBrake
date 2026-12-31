@@ -502,6 +502,9 @@ The Activity log may have further information.</value>
   <data name="OptionsView_IntelligentParallelEncode_Warning" xml:space="preserve">
     <value>When enabled, jobs are started in an order that maximises parallelism: jobs using different encoders (CPU, NVENC, AMD VCN, QSV) can encode at the same time, even if a later job in the queue uses a different resource. Jobs waiting on a busy encoder stay queued until its slot frees up.</value>
   </data>
+  <data name="OptionsView_SimultaneousEncodes_IntelligentNote" xml:space="preserve">
+    <value>With intelligent parallel encoding enabled, this setting limits only CPU (software) encodes. Hardware encoders (NVENC, AMD VCN, QSV, Media Foundation) run up to their own real limits in addition to these.</value>
+  </data>
   <data name="QueueViewModel_QueuePending" xml:space="preserve">
     <value>Queue Paused</value>
   </data>

@@ -104,6 +104,11 @@ namespace HandBrakeWPF.Services.Queue
             if (e.Key == UserSettingConstants.IntelligentParallelEncode)
             {
                 this.intelligentSchedulingEnabled = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.IntelligentParallelEncode);
+                this.allowedInstances = this.userSettingService.GetUserSetting<int>(UserSettingConstants.SimultaneousEncodes);
+            }
+            else if (e.Key == UserSettingConstants.SimultaneousEncodes)
+            {
+                this.allowedInstances = this.userSettingService.GetUserSetting<int>(UserSettingConstants.SimultaneousEncodes);
             }
         }
 
@@ -432,6 +437,19 @@ namespace HandBrakeWPF.Services.Queue
                     QueueTask task;
                     if (this.intelligentSchedulingEnabled)
                     {
+                        // Honour a breakpoint once no waiting encode jobs remain, mirroring the
+                        // FIFO behaviour where the breakpoint is reached after the jobs before it
+                        // have completed. HandleBreakPoint waits for active jobs to finish.
+                        bool hasWaitingEncode = this.queue.Any(q => q.Status == QueueItemStatus.Waiting && q.TaskType == QueueTaskType.EncodeTask);
+                        if (!hasWaitingEncode)
+                        {
+                            QueueTask breakpoint = this.queue.FirstOrDefault(q => q.Status == QueueItemStatus.Waiting && q.TaskType == QueueTaskType.Breakpoint);
+                            if (breakpoint != null)
+                            {
+                                return breakpoint;
+                            }
+                        }
+
                         // Intelligent scheduling: prefer the earliest job whose resource pool
                         // (CPU / NVENC / VCN / QSV / MF) has a free slot, so jobs on different
                         // hardware can encode in parallel regardless of queue position.
@@ -607,6 +625,7 @@ namespace HandBrakeWPF.Services.Queue
 
             this.allowedInstances = this.userSettingService.GetUserSetting<int>(UserSettingConstants.SimultaneousEncodes);
             this.processIsolationEnabled = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.ProcessIsolationEnabled);
+            this.intelligentSchedulingEnabled = this.userSettingService.GetUserSetting<bool>(UserSettingConstants.IntelligentParallelEncode);
 
             this.IsProcessing = true;
 
@@ -755,7 +774,7 @@ namespace HandBrakeWPF.Services.Queue
 
             // Reset the timer.
             this.queueTaskPoller = new Timer();
-            this.queueTaskPoller.Interval = this.allowedInstances > 1 ? 2000 : 1000;
+            this.queueTaskPoller.Interval = this.allowedInstances > 1 || this.intelligentSchedulingEnabled ? 2000 : 1000;
             this.queueTaskPoller.Elapsed += (o, e) => { CheckAndHandleWork(); };
             this.queueTaskPoller.Start();
         }
@@ -776,11 +795,19 @@ namespace HandBrakeWPF.Services.Queue
                 this.allowedInstances = 1;
             }
 
-            lock (activeJobLock)
+            // With intelligent scheduling and process isolation, the per-pool capacity checks in
+            // GetNextJobForProcessing decide when a job can start, so the global active-job cap
+            // is not applied here: hardware pools are limited by their real encoder limits instead
+            // of this setting. Without process isolation, encoding runs in-process and only one
+            // job at a time is supported, so the cap still applies.
+            if (!(this.processIsolationEnabled && this.intelligentSchedulingEnabled))
             {
-                if (this.activeJobs.Count >= this.allowedInstances)
+                lock (activeJobLock)
                 {
-                    return;
+                    if (this.activeJobs.Count >= this.allowedInstances)
+                    {
+                        return;
+                    }
                 }
             }
 
@@ -826,6 +853,21 @@ namespace HandBrakeWPF.Services.Queue
             }
             else
             {
+                // With intelligent scheduling a null job can also mean every resource pool is
+                // busy right now (jobs are waiting for a slot to free up), not that the queue is
+                // finished. Only declare the queue complete when there is genuinely nothing left
+                // to run.
+                bool hasWork = false;
+                lock (QueueLock)
+                {
+                    hasWork = this.queue.Any(q => q.Status == QueueItemStatus.Waiting && q.TaskType == QueueTaskType.EncodeTask);
+                }
+
+                if (hasWork && this.intelligentSchedulingEnabled)
+                {
+                    return; // Pools busy; retry on the next poll.
+                }
+
                 this.BackupQueue(string.Empty);
 
                 bool queueComplete = false;
