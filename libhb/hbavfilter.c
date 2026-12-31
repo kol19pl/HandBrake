@@ -69,13 +69,6 @@ hb_avfilter_graph_init(hb_value_t * settings, hb_filter_init_t * init)
     avfilter_graph_set_auto_convert(graph->avgraph, AVFILTER_AUTO_CONVERT_NONE);
 #endif
 
-    // FIXME: AVCOL_SPC_IPT_C2 is not well supported
-    // by filter graph link negotiation yet
-    if (init->color_matrix == AVCOL_SPC_IPT_C2)
-    {
-        init->color_matrix = AVCOL_SPC_UNSPECIFIED;
-    }
-
     // Build filter input
     if (init->hw_pix_fmt != AV_PIX_FMT_NONE)
     {
@@ -109,17 +102,18 @@ hb_avfilter_graph_init(hb_value_t * settings, hb_filter_init_t * init)
                                                            0);
         if (!par->hw_frames_ctx)
         {
+            hb_log("hb_avfilter_graph_init: failed to init hw frames ctx");
             goto fail;
         }
     }
 
     filter_args = hb_strdup_printf(
                     "width=%d:height=%d:pix_fmt=%d:sar=%d/%d:"
-                    "colorspace=%d:range=%d:"
+                    "colorspace=%d:range=%d:chroma_location=%d:"
                     "time_base=%d/%d:frame_rate=%d/%d",
                     init->geometry.width, init->geometry.height, init->pix_fmt,
                     init->geometry.par.num, init->geometry.par.den,
-                    init->color_matrix, init->color_range,
+                    init->color_matrix, init->color_range, init->chroma_location,
                     init->time_base.num, init->time_base.den,
                     init->vrate.num, init->vrate.den);
 
@@ -197,12 +191,20 @@ hb_avfilter_graph_init(hb_value_t * settings, hb_filter_init_t * init)
 
     graph->out_time_base = graph->output->inputs[0]->time_base;
 
+    if (par)
+    {
+        av_buffer_unref(&par->hw_frames_ctx);
+    }
     av_free(par);
     avfilter_inout_free(&in);
     avfilter_inout_free(&out);
     return graph;
 
 fail:
+    if (par)
+    {
+        av_buffer_unref(&par->hw_frames_ctx);
+    }
     av_free(par);
     avfilter_inout_free(&in);
     avfilter_inout_free(&out);
@@ -240,17 +242,17 @@ hb_avfilter_audio_graph_init(hb_value_t *settings, hb_filter_init_t *init)
         goto fail;
     }
 
-    // Build abuffer source filter args using AVChannelLayout API (FFmpeg 8+)
-    char ch_layout_str[64];
-    hb_layout_get_name(&init->ch_layout, ch_layout_str, sizeof(ch_layout_str));
-
-    // Append aformat to ensure output matches what HB expects:
-    // packed float, and optionally constrain the channel layout
-    full_settings = hb_strdup_printf("%s,aformat=sample_fmts=flt",
-                                    graph->settings);
+    // Append aformat to ensure output matches what HB expects
+    full_settings = hb_strdup_printf("%s,aformat=sample_fmts=flt:sample_rates=%d",
+                                    graph->settings, init->samplerate);
 
     free(graph->settings);
     graph->settings = strdup(full_settings);
+
+
+    // Build abuffer source filter args using AVChannelLayout API (FFmpeg 8+)
+    char ch_layout_str[64];
+    hb_layout_get_name(&init->ch_layout, ch_layout_str, sizeof(ch_layout_str));
 
     filter_args = hb_strdup_printf(
                                    "sample_rate=%d:sample_fmt=%s:channel_layout=%s"
@@ -436,7 +438,6 @@ int hb_audio_avfilter_add_buf(hb_avfilter_graph_t *graph, hb_buffer_t **buf_in)
         hb_buffer_t *buf = *buf_in;
         AVFrame *frame = graph->frame;
 
-        av_frame_unref(frame);
         frame->nb_samples     = buf->size / (sizeof(float) * graph->in_ch_layout.nb_channels);
         frame->format         = AV_SAMPLE_FMT_FLT;
         frame->sample_rate    = graph->in_samplerate;
@@ -568,17 +569,15 @@ void hb_avfilter_combine( hb_list_t * list)
             {
                 hb_dict_t *avfilter_settings_dict_qsv = hb_dict_get(avfilter_settings_dict, "vpp_qsv");
                 hb_dict_t *cur_settings_dict_qsv = hb_dict_get(cur_settings_dict, "vpp_qsv");
-                if (avfilter_settings_dict_qsv && cur_settings_dict_qsv)
+                // transpose filter should be applied first separately, then other merged filters
+                if (avfilter_settings_dict_qsv && cur_settings_dict_qsv &&
+                    hb_dict_get(avfilter_settings_dict_qsv, "transpose") == NULL)
                 {
-                    // transpose filter should be applied first separately, then other merged filters
-                    if (hb_dict_get(avfilter_settings_dict_qsv, "transpose"))
-                    {
-                        hb_value_array_concat(avfilter->settings, settings);
-                    }
-                    else
-                    {
-                        hb_dict_merge(avfilter_settings_dict_qsv, cur_settings_dict_qsv);
-                    }
+                    hb_dict_merge(avfilter_settings_dict_qsv, cur_settings_dict_qsv);
+                }
+                else
+                {
+                    hb_value_array_concat(avfilter->settings, settings);
                 }
             }
             else
@@ -632,8 +631,17 @@ void hb_avfilter_audio_combine(hb_list_t *list)
         hb_filter_private_t *pv = filter->private_data;
         switch (filter->id)
         {
-            case HB_AUDIO_FILTER_ACOMPRESSOR:
+            case HB_AUDIO_FILTER_ADECLICK:
+            case HB_AUDIO_FILTER_ADECLIP:
+            case HB_AUDIO_FILTER_AFFTDN:
+            case HB_AUDIO_FILTER_ANLMDN:
+            case HB_AUDIO_FILTER_DIALOGUENHANCE:
+            case HB_AUDIO_FILTER_CROSSFEED:
+            case HB_AUDIO_FILTER_STEREOWIDEN:
+            case HB_AUDIO_FILTER_LOUDNORM:
             case HB_AUDIO_FILTER_AGATE:
+            case HB_AUDIO_FILTER_ACOMPRESSOR:
+            case HB_AUDIO_FILTER_ALIMITER:
             {
                 settings = pv->avfilters;
             } break;

@@ -16,7 +16,6 @@
 #include "handbrake/handbrake.h"
 #include "handbrake/hbffmpeg.h"
 #include "handbrake/extradata.h"
-#include "x264.h"
 #include "handbrake/lang.h"
 #include "handbrake/common.h"
 #include "handbrake/h264_common.h"
@@ -29,7 +28,7 @@
 #endif
 
 #if HB_PROJECT_FEATURE_X265
-#include "x265.h"
+#include "handbrake/encx265.h"
 #endif
 
 #ifdef SYS_MINGW
@@ -85,6 +84,7 @@ enum
     HB_GID_VCODEC_VP8_VAAPI,
     HB_GID_VCODEC_VP9,
     HB_GID_VCODEC_VP9_VAAPI,
+    HB_GID_VCODEC_VP9_QSV,
     HB_GID_VCODEC_AV1_SVT,
     HB_GID_VCODEC_AV1_QSV,
     HB_GID_VCODEC_AV1_NVENC,
@@ -343,6 +343,8 @@ hb_encoder_internal_t hb_video_encoders[]  =
     { { "VP9",                         "VP9",              "VP9 (libvpx)",                   HB_VCODEC_FFMPEG_VP9,                         HB_MUX_MASK_MP4|HB_MUX_MASK_WEBM|HB_MUX_MASK_MKV, }, NULL, 0, 1, HB_GID_VCODEC_VP9,     },
     { { "VP9 (vaapi)",                 "vaapi_VP9",        "VP9 (vaapi)",                    HB_VCODEC_FFMPEG_VAAPI_VP9,                   HB_MUX_MASK_WEBM|HB_MUX_MASK_MKV, }, NULL, 0, 1, HB_GID_VCODEC_VP9_VAAPI, },
     { { "VP9 10-bit",                  "VP9_10bit",        "VP9 10-bit (libvpx)",            HB_VCODEC_FFMPEG_VP9_10BIT,                   HB_MUX_MASK_MP4|HB_MUX_MASK_WEBM|HB_MUX_MASK_MKV, }, NULL, 0, 1, HB_GID_VCODEC_VP9,     },
+    { { "VP9 (Intel QSV)",             "qsv_vp9",          "VP9 (Intel QSV)",                HB_VCODEC_FFMPEG_QSV_VP9,                     HB_MUX_MASK_MP4|HB_MUX_MASK_WEBM|HB_MUX_MASK_MKV, }, NULL, 0, 1, HB_GID_VCODEC_VP9_QSV,   },
+    { { "VP9 10-bit (Intel QSV)",      "qsv_vp9_10bit",    "VP9 10-bit (Intel QSV)",         HB_VCODEC_FFMPEG_QSV_VP9_10BIT,               HB_MUX_MASK_MP4|HB_MUX_MASK_WEBM|HB_MUX_MASK_MKV, }, NULL, 0, 1, HB_GID_VCODEC_VP9_QSV,   },
     { { "DNxHR",                       "dnxhr",            "DNxHR (libavcodec)",             HB_VCODEC_FFMPEG_DNXHR,                       HB_MUX_MASK_MOV|HB_MUX_MASK_MKV, }, NULL, 0, 1, HB_GID_VCODEC_DNXHR,      },
     { { "DNxHR 10-bit",                "dnxhr_10bit",      "DNxHR 10-bit (libavcodec)",      HB_VCODEC_FFMPEG_DNXHR_10BIT,                 HB_MUX_MASK_MOV|HB_MUX_MASK_MKV, }, NULL, 0, 1, HB_GID_VCODEC_DNXHR,      },
     { { "ProRes",                      "ff_prores",        "ProRes (libavcodec)",            HB_VCODEC_FFMPEG_PRORES,                      HB_MUX_MASK_MOV|HB_MUX_MASK_MKV, }, NULL, 0, 1, HB_GID_VCODEC_PRORES,     },
@@ -444,18 +446,14 @@ static int hb_video_encoder_is_enabled(int encoder, int disable_hardware)
         case HB_VCODEC_X265_12BIT:
         case HB_VCODEC_X265_16BIT:
         {
-            const x265_api *api;
-            api = x265_api_query(hb_video_encoder_get_depth(encoder), X265_BUILD, NULL);
-            return (api != NULL);
+            return hb_x265_is_encoder_available(hb_video_encoder_get_depth(encoder));
         };
 #endif
 
         case HB_VCODEC_X264_8BIT:
         case HB_VCODEC_X264_10BIT:
         {
-            const x264_api_t *api;
-            api = hb_x264_api_get(hb_video_encoder_get_depth(encoder));
-            return (api != NULL);
+            return hb_x264_is_encoder_available(hb_video_encoder_get_depth(encoder));
         }
 
         default:
@@ -1872,6 +1870,92 @@ const char* hb_video_quality_get_name(uint32_t codec)
     }
 }
 
+float hb_video_quality_get_default(uint32_t codec)
+{
+    switch (codec)
+    {
+        case HB_VCODEC_X264_8BIT:
+        case HB_VCODEC_X264_10BIT:
+        case HB_VCODEC_X265_8BIT:
+        case HB_VCODEC_X265_10BIT:
+        case HB_VCODEC_X265_12BIT:
+        case HB_VCODEC_X265_16BIT:
+            return 18.;
+
+        case HB_VCODEC_SVT_AV1:
+        case HB_VCODEC_SVT_AV1_10BIT:
+            return 30.;
+
+        case HB_VCODEC_FFMPEG_VP8:
+            return 14.;
+
+        case HB_VCODEC_FFMPEG_VP9:
+        case HB_VCODEC_FFMPEG_VP9_10BIT:
+            return 26.;
+
+        case HB_VCODEC_FFMPEG_MPEG2:
+        case HB_VCODEC_FFMPEG_MPEG4:
+            return 3.;
+
+        case HB_VCODEC_FFMPEG_NVENC_H264:
+        case HB_VCODEC_FFMPEG_NVENC_H264_10BIT:
+        case HB_VCODEC_FFMPEG_NVENC_H265:
+        case HB_VCODEC_FFMPEG_NVENC_H265_10BIT:
+        case HB_VCODEC_FFMPEG_NVENC_AV1:
+        case HB_VCODEC_FFMPEG_NVENC_AV1_10BIT:
+            return 27.;
+
+        case HB_VCODEC_FFMPEG_VCE_H264:
+        case HB_VCODEC_FFMPEG_VCE_H265:
+        case HB_VCODEC_FFMPEG_VCE_H265_10BIT:
+        case HB_VCODEC_FFMPEG_VCE_AV1:
+        case HB_VCODEC_FFMPEG_VCE_AV1_10BIT:
+            return 25.;
+
+        case HB_VCODEC_VT_H264:
+        case HB_VCODEC_VT_H265:
+        case HB_VCODEC_VT_H265_10BIT:
+            return 60.;
+
+        case HB_VCODEC_FFMPEG_DNXHR:
+        case HB_VCODEC_FFMPEG_DNXHR_10BIT:
+        case HB_VCODEC_FFMPEG_FFV1:
+        case HB_VCODEC_FFMPEG_PRORES:
+        case HB_VCODEC_VT_PRORES:
+            return 0.;
+
+        case HB_VCODEC_FFMPEG_MF_H264:
+        case HB_VCODEC_FFMPEG_MF_H265:
+        case HB_VCODEC_FFMPEG_MF_AV1:
+            return 22.;
+
+        case HB_VCODEC_FFMPEG_QSV_H264:
+        case HB_VCODEC_FFMPEG_QSV_H265:
+        case HB_VCODEC_FFMPEG_QSV_H265_10BIT:
+        case HB_VCODEC_FFMPEG_QSV_AV1:
+        case HB_VCODEC_FFMPEG_QSV_AV1_10BIT:
+            return 25.;
+
+        // CQP only, QP range is 0-255, roughly 4 x the libvpx CRF default of 31
+        case HB_VCODEC_FFMPEG_QSV_VP9:
+        case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
+            return 124.;
+
+        case HB_VCODEC_FFMPEG_VAAPI_VP8:
+        case HB_VCODEC_FFMPEG_VAAPI_VP9:
+        case HB_VCODEC_FFMPEG_VAAPI_H264:
+        case HB_VCODEC_FFMPEG_VAAPI_H265:
+        case HB_VCODEC_FFMPEG_VAAPI_AV1:
+            return 25.;
+
+        case HB_VCODEC_THEORA:
+            return 50.;
+
+        default:
+            return HB_INVALID_VIDEO_QUALITY;
+    }
+}
+
 int hb_video_quality_is_supported(uint32_t codec)
 {
     switch (codec)
@@ -1936,6 +2020,8 @@ int hb_video_multipass_is_supported(uint32_t codec, int constant_quality)
         case HB_VCODEC_FFMPEG_QSV_H265_10BIT:
         case HB_VCODEC_FFMPEG_QSV_AV1:
         case HB_VCODEC_FFMPEG_QSV_AV1_10BIT:
+        case HB_VCODEC_FFMPEG_QSV_VP9:
+        case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
             return 0;
 
         case HB_VCODEC_FFMPEG_VP9:
@@ -2031,6 +2117,7 @@ int hb_video_encoder_get_depth(int encoder)
 #if HB_PROJECT_FEATURE_QSV
         case HB_VCODEC_FFMPEG_QSV_H265_10BIT:
         case HB_VCODEC_FFMPEG_QSV_AV1_10BIT:
+        case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
 #endif
 #ifdef __APPLE__
         case HB_VCODEC_VT_H265_10BIT:
@@ -2070,14 +2157,14 @@ const char* const* hb_video_encoder_get_presets(int encoder)
     {
         case HB_VCODEC_X264_8BIT:
         case HB_VCODEC_X264_10BIT:
-            return x264_preset_names;
+            return hb_x264_preset_get_names();
 
 #if HB_PROJECT_FEATURE_X265
         case HB_VCODEC_X265_8BIT:
         case HB_VCODEC_X265_10BIT:
         case HB_VCODEC_X265_12BIT:
         case HB_VCODEC_X265_16BIT:
-            return x265_preset_names;
+            return hb_x265_preset_get_names();
 #endif
 #ifdef __APPLE__
         case HB_VCODEC_VT_H264:
@@ -2444,6 +2531,7 @@ void hb_audio_quality_get_limits(uint32_t codec, float *low, float *high,
             break;
 
         case HB_ACODEC_CA_AAC:
+        case HB_ACODEC_CA_HAAC:
             *direction   = 0;
             *granularity = 9.;
             *low         = 1.;
@@ -3997,6 +4085,63 @@ void hb_limit_rational64( int64_t *x, int64_t *y, int64_t num, int64_t den, int6
 }
 
 /**********************************************************************
+ * hb_mem
+ **********************************************************************
+ * Generic memory block, growable, optionally zeroed on (re)alloc.
+ *********************************************************************/
+
+int hb_mem_alloc_aligned(hb_mem_t *m, size_t bytes, int zero, int align)
+{
+    // Alignment must be a power of two
+    if (align < 0 || (align & (align - 1)) != 0)
+    {
+        return 0;
+    }
+
+    // No-op where current memory block size is large enough
+    if (m->size < bytes)
+    {
+        // Allocate new memory block and free the old one if necessary
+        void *base = malloc(bytes + align);
+        if (base == NULL)
+        {
+            return 0;
+        }
+        free(m->base);
+        m->base = base;
+        m->data = base;
+        m->size = bytes;
+
+        // Optionally adjust the data pointer for alignment
+        if (align > 0)
+        {
+            size_t offset = (align - (uintptr_t)base % align) % align;
+            m->data = (uint8_t*)base + offset;
+        }
+
+        // Optionally zero the newly allocated memory block
+        if (zero != 0)
+        {
+            memset(m->data, 0, bytes);
+        }
+    }
+    return 1;
+}
+
+int hb_mem_alloc(hb_mem_t *m, size_t bytes, int zero)
+{
+    return hb_mem_alloc_aligned(m, bytes, zero, 0);
+}
+
+void hb_mem_free(hb_mem_t *m)
+{
+    free(m->base);
+    m->base = NULL;
+    m->data = NULL;
+    m->size = 0;
+}
+
+/**********************************************************************
  * hb_buffer_list implementation
  *********************************************************************/
 void hb_buffer_list_append(hb_buffer_list_t *list, hb_buffer_t *buf)
@@ -4263,8 +4408,8 @@ hb_list_t * hb_list_init()
 {
     hb_list_t * l;
 
-    l              = calloc( sizeof( hb_list_t ), 1 );
-    l->items       = calloc( HB_LIST_DEFAULT_SIZE * sizeof( void * ), 1 );
+    l              = calloc( 1, sizeof( hb_list_t ) );
+    l->items       = calloc( HB_LIST_DEFAULT_SIZE, sizeof( void * ) );
     l->items_alloc = HB_LIST_DEFAULT_SIZE;
 
     return l;
@@ -4827,7 +4972,7 @@ hb_title_t * hb_title_init( char * path, int index )
 {
     hb_title_t * t;
 
-    t = calloc( sizeof( hb_title_t ), 1 );
+    t = calloc( 1, sizeof( hb_title_t ) );
 
     t->index              = index;
     t->playlist           = -1;
@@ -4967,7 +5112,16 @@ static void job_setup(hb_job_t * job, hb_title_t * title)
     job->passthru_dynamic_hdr_metadata |= title->hdr_10_plus ? HB_HDR_DYNAMIC_METADATA_HDR10PLUS : HB_HDR_DYNAMIC_METADATA_NONE;
 
     job->spherical_mapping = title->spherical_mapping;
-    job->stereo_3d = title->stereo_3d;
+    // The stereo 3d metadata of a multiview source describes both views,
+    // but only the base view is decoded, so the output is 2D
+    if (title->multiview == HB_MULTIVIEW_NONE)
+    {
+        job->stereo_3d = title->stereo_3d;
+    }
+    else
+    {
+        job->stereo_3d.type = HB_STEREO3D_UNSET;
+    }
 
     job->mux = HB_MUX_MP4;
 
@@ -5121,7 +5275,7 @@ hb_job_t * hb_job_init( hb_title_t * title )
     if ( title == NULL )
         return NULL;
 
-    job = calloc( sizeof( hb_job_t ), 1 );
+    job = calloc( 1, sizeof( hb_job_t ) );
     job_setup(job, title);
 
     return job;
@@ -5333,6 +5487,10 @@ hb_filter_object_t * hb_filter_get( int filter_id )
     hb_filter_object_t * filter;
     switch( filter_id )
     {
+        case HB_FILTER_ADAPTER:
+            filter = &hb_filter_adapter;
+            break;
+
         case HB_FILTER_DETELECINE:
             filter = &hb_filter_detelecine;
             break;
@@ -5475,12 +5633,48 @@ hb_filter_object_t * hb_filter_get( int filter_id )
             break;
 #endif
 
-        case HB_AUDIO_FILTER_ACOMPRESSOR:
-            filter = &hb_filter_acompressor;
+        case HB_AUDIO_FILTER_ADECLICK:
+            filter = &hb_filter_adeclick;
+            break;
+
+        case HB_AUDIO_FILTER_ADECLIP:
+            filter = &hb_filter_adeclip;
+            break;
+
+        case HB_AUDIO_FILTER_AFFTDN:
+            filter = &hb_filter_afftdn;
+            break;
+
+        case HB_AUDIO_FILTER_ANLMDN:
+            filter = &hb_filter_anlmdn;
             break;
 
         case HB_AUDIO_FILTER_AGATE:
             filter = &hb_filter_agate;
+            break;
+
+        case HB_AUDIO_FILTER_ACOMPRESSOR:
+            filter = &hb_filter_acompressor;
+            break;
+
+        case HB_AUDIO_FILTER_ALIMITER:
+            filter = &hb_filter_alimiter;
+            break;
+
+        case HB_AUDIO_FILTER_DIALOGUENHANCE:
+            filter = &hb_filter_dialoguenhance;
+            break;
+
+        case HB_AUDIO_FILTER_CROSSFEED:
+            filter = &hb_filter_crossfeed;
+            break;
+
+        case HB_AUDIO_FILTER_STEREOWIDEN:
+            filter = &hb_filter_stereowiden;
+            break;
+
+        case HB_AUDIO_FILTER_LOUDNORM:
+            filter = &hb_filter_loudnorm;
             break;
 
         case HB_AUDIO_FILTER_AVFILTER:
@@ -6183,6 +6377,7 @@ int hb_audio_add(const hb_job_t * job, const hb_audio_config_t * audiocfg)
     AVChannelLayout *out_ch_layout = audio->config.out.ch_layout;
     audio->config.out = audiocfg->out;
     audio->config.out.track = hb_list_count(job->list_audio) + 1;
+    audio->config.out.name = NULL;
     if (audiocfg->out.name && *audiocfg->out.name)
     {
         audio->config.out.name = strdup(audiocfg->out.name);
@@ -6300,9 +6495,9 @@ hb_list_t *hb_subtitle_list_copy(const hb_list_t *src)
  *********************************************************************/
 void hb_subtitle_close( hb_subtitle_t **_sub )
 {
-    hb_subtitle_t * sub = *_sub;
-    if ( _sub && sub )
+    if (_sub && *_sub)
     {
+        hb_subtitle_t *sub = *_sub;
         free((char*)sub->name);
         free((char*)sub->config.name);
         free((char*)sub->config.src_filename);
@@ -7532,14 +7727,20 @@ static int pix_fmt_is_supported(hb_job_t *job, int pix_fmt)
         return 0;
     }
 
-    // Allow biplanar formats only if hardware decoder is enabled
     const int planes_count = av_pix_fmt_count_planes(pix_fmt);
 
     if (planes_count == 2)
     {
+        // Allow biplanar formats only if the hardware decoder is enabled
         if (job->hw_accel == NULL)
         {
             return 0;
+        }
+        // Allow all filters if the full hardware pipeline is enabled
+        // because we already checked if they are supported
+        if (job->hw_pix_fmt != AV_PIX_FMT_NONE)
+        {
+            return 1;
         }
     }
 
@@ -7554,6 +7755,7 @@ static int pix_fmt_is_supported(hb_job_t *job, int pix_fmt)
             case HB_FILTER_DECOMB:
             case HB_FILTER_YADIF:
             case HB_FILTER_BWDIF:
+            case HB_FILTER_DEBLOCK:
             case HB_FILTER_DENOISE:
             case HB_FILTER_BM3D:
             case HB_FILTER_NLMEANS:
@@ -7562,11 +7764,17 @@ static int pix_fmt_is_supported(hb_job_t *job, int pix_fmt)
             case HB_FILTER_LAPSHARP:
             case HB_FILTER_UNSHARP:
             case HB_FILTER_GRAYSCALE:
-               if (planes_count == 2 &&
-                   job->hw_pix_fmt != AV_PIX_FMT_VIDEOTOOLBOX)
-               {
-                   return 0;
-               }
+                if (planes_count == 2)
+                {
+                    return 0;
+                }
+                break;
+            case HB_FILTER_COMB_DETECT:
+                if (planes_count == 2 && pix_fmt != AV_PIX_FMT_NV12)
+                {
+                    return 0;
+                }
+                break;
         }
     }
 

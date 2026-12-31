@@ -44,7 +44,7 @@
         <TextBlock Text="{x:Static Properties:Resources.Options_Video}" Style="{StaticResource pageHeader}" />
 
 
-        <Grid Visibility="{Binding IsSafeMode, Converter={StaticResource boolToVisConverter}}" Margin="10,5,10,0">
+        <Grid Visibility="{Binding IsSafeMode, Converter={StaticResource boolToVisConverter}}" Margin="0,10,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -56,7 +56,7 @@
         </Grid>
 
 
-        <Grid Visibility="{Binding IsHardwareFallbackMode, Converter={StaticResource boolToVisConverter}}" Margin="10,5,0,0">
+        <Grid Visibility="{Binding IsHardwareFallbackMode, Converter={StaticResource boolToVisConverter}}" Margin="0,10,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -75,75 +75,100 @@
                                 Margin="0,10,0,0" />
         </Grid>
 
-        <StackPanel Orientation="Vertical" Margin="0,0,0,20" Visibility="{Binding IsHardwareOptionsVisible, Converter={StaticResource boolToVisConverter}}">
+        <StackPanel Orientation="Vertical" Margin="0,10,0,0" Visibility="{Binding IsHardwareOptionsVisible, Converter={StaticResource boolToVisConverter}}">
 
-            <TextBlock Text="{x:Static Properties:Resources.Options_Hardware}" Style="{StaticResource subHeader}" Margin="0,10,0,10" />
-            <StackPanel Orientation="Vertical" Margin="20,0,0,0">
-                <TextBlock Text="{x:Static Properties:Resources.OptionsView_EncodeNotes}" Margin="0,0,20,10" Style="{StaticResource subText}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static Properties:Resources.Options_Hardware}" Style="{StaticResource PageSectionHeader}" />
+            <StackPanel Orientation="Vertical">
+                <TextBlock Text="{x:Static Properties:Resources.OptionsView_EncodeNotes}" Style="{StaticResource subText}" TextWrapping="Wrap" />
+
+                <Border Style="{StaticResource SectionDivider}" />
 
                 <!-- QuickSync -->
                 <StackPanel Orientation="Vertical" Visibility="{Binding IsQuickSyncAvailable, Converter={StaticResource boolToVisConverter}}">
-                    <TextBlock Text="Intel QuickSync" Style="{StaticResource subHeader}" />
+                    <TextBlock Text="Intel QuickSync" Style="{StaticResource subHeaderSmall}" />
                     <StackPanel Orientation="Horizontal">
                         <Image Source="../Images/warningsmall.png" Margin="25,10,0,5"  Visibility="{Binding DisplayIntelDriverWarning, Converter={StaticResource boolToVisConverter}}" />
                         <TextBlock Text="{x:Static Properties:Resources.OptionsViewVideo_UnsupportedIntelDriver}" Margin="10,10,0,5"  FontWeight="SemiBold" Visibility="{Binding DisplayIntelDriverWarning, Converter={StaticResource boolToVisConverter}}" />
+                    </StackPanel>
 
+                    <StackPanel Orientation="Horizontal"  Margin="25,5,0,2">
+                        <Image Source="../Images/Complete.png" Width="16" Height="16"  Margin="0,0,5,0" Grid.Column="0" />
+                        <TextBlock Text="{x:Static Properties:Resources.OptionsView_Available}" />
                     </StackPanel>
 
                     <CheckBox Content="{x:Static Properties:Resources.OptionsView_EnableQuicksyncLowPower}" Margin="25,5,0,10" Visibility="{Binding IsQuickSyncAvailable, Converter={StaticResource boolToVisConverter}}" 
                               IsChecked="{Binding EnableQuickSyncLowPower}" IsEnabled="{Binding IsQuickSyncAvailable}"/>
-                    <CheckBox Content="{x:Static Properties:Resources.OptionsView_EnableQuicksyncHyperEncode}" Margin="25,5,0,0" Visibility="{Binding IsQuickSyncHyperEncodeAvailable, Converter={StaticResource boolToVisConverter}}"
-                              IsEnabled="{Binding IsQuickSyncAvailable}" IsChecked="{Binding EnableQuickSyncHyperEncode}" />
-                    <TextBlock Text="{x:Static Properties:Resources.OptionsView_HyperEncodeDescription}" Margin="50,0,0,10" FontStyle="Italic" TextWrapping="Wrap" Style="{StaticResource DisableTextBlockStyle}"
-                               IsEnabled="{Binding IsQuickSyncAvailable}" Visibility="{Binding IsQuickSyncHyperEncodeAvailable, Converter={StaticResource boolToVisConverter}}" />
                     <CheckBox Content="{x:Static Properties:Resources.Options_QsvDecode}" Margin="25,2,0,0" 
                               IsEnabled="{Binding IsQuickSyncAvailable}" Visibility="{Binding IsQuickSyncAvailable, Converter={StaticResource boolToVisConverter}}" IsChecked="{Binding EnableQuickSyncDecoding}" />
                     <CheckBox Content="{x:Static Properties:Resources.Options_QsvDecodeForNonFullPath}" Margin="50,5,0,0" 
                               IsEnabled="{Binding CanSetQsvDecForOtherEncodes}" Visibility="{Binding IsQuickSyncAvailable, Converter={StaticResource boolToVisConverter}}" IsChecked="{Binding UseQSVDecodeForNonQSVEnc}" />
                 </StackPanel>
                 <StackPanel Orientation="Vertical" Visibility="{Binding IsQuickSyncAvailable, Converter={StaticResource boolToVisConverter}, ConverterParameter=true}">
-                    <TextBlock Text="Intel QuickSync" Style="{StaticResource subHeader}" Margin="0,15,0,0" />
+                    <TextBlock Text="Intel QuickSync" Style="{StaticResource subHeaderSmall}" />
                     <TextBlock Text="{x:Static Properties:Resources.OptionsView_NotAvailable}" Margin="25,5,0,0" />
                 </StackPanel>
 
+                <Border Style="{StaticResource SectionDivider}" />
 
                 <!-- NVENC -->
                 <StackPanel Orientation="Vertical" Visibility="{Binding IsNvencAvailable, Converter={StaticResource boolToVisConverter}}">
-                    <TextBlock Text="Nvidia NVENC" Style="{StaticResource subHeader}" Margin="0,15,0,0" />
+                    <TextBlock Text="Nvidia NVENC" Style="{StaticResource subHeaderSmall}" />
                     <StackPanel Orientation="Horizontal" >
                         <Image Source="../Images/warningsmall.png" Margin="25,10,0,5"  Visibility="{Binding DisplayNvidiaDriverWarning, Converter={StaticResource boolToVisConverter}}" />
                         <TextBlock Text="{x:Static Properties:Resources.OptionsViewVideo_UnsupportedIntelDriver}" Margin="10,10,0,5"  FontWeight="SemiBold" Visibility="{Binding DisplayNvidiaDriverWarning, Converter={StaticResource boolToVisConverter}}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"  Margin="25,5,0,2">
+                        <Image Source="../Images/Complete.png" Width="16" Height="16"  Margin="0,0,5,0" Grid.Column="0" />
+                        <TextBlock Text="{x:Static Properties:Resources.OptionsView_Available}" />
                     </StackPanel>
 
                     <CheckBox Content="{x:Static Properties:Resources.OptionsView_EnableNvDecSupport}" Margin="25,5,0,0" IsEnabled="{Binding IsNvencAvailable}"
                               Visibility="{Binding IsNvdecAvailable, Converter={StaticResource boolToVisConverter}}" IsChecked="{Binding EnableNvDecSupport}" />
                 </StackPanel>
                 <StackPanel Orientation="Vertical" Visibility="{Binding IsNvencAvailable, Converter={StaticResource boolToVisConverter}, ConverterParameter=true}">
-                    <TextBlock Text="Nvidia NVENC" Style="{StaticResource subHeader}" Margin="0,15,0,0" />
+                    <TextBlock Text="Nvidia NVENC" Style="{StaticResource subHeaderSmall}" />
                     <TextBlock Text="{x:Static Properties:Resources.OptionsView_NotAvailable}" Margin="25,5,0,0" />
+
+                    <StackPanel Orientation="Horizontal" >
+                        <Image Source="../Images/warningsmall.png" Margin="25,10,0,5"  Visibility="{Binding DisplayNvidiaDriverWarning, Converter={StaticResource boolToVisConverter}}" />
+                        <TextBlock Text="{x:Static Properties:Resources.OptionsViewVideo_UnsupportedIntelDriver}" Margin="10,10,0,5"  FontWeight="SemiBold" Visibility="{Binding DisplayNvidiaDriverWarning, Converter={StaticResource boolToVisConverter}}" />
+                    </StackPanel>
                 </StackPanel>
+
+                <Border Style="{StaticResource SectionDivider}" />
 
                 <!-- VCN -->
                 <StackPanel Orientation="Vertical" Visibility="{Binding IsVceAvailable, Converter={StaticResource boolToVisConverter}}">
-                    <TextBlock Text="AMD VCN" Style="{StaticResource subHeader}" Margin="0,15,0,0" />
-                    <TextBlock Text="{x:Static Properties:Resources.OptionsView_Available}" Margin="25,5,0,0" />
+                    <TextBlock Text="AMD VCN" Style="{StaticResource subHeaderSmall}" />
+                    <StackPanel Orientation="Horizontal"  Margin="25,5,0,2">
+                        <Image Source="../Images/Complete.png" Width="16" Height="16"  Margin="0,0,5,0" Grid.Column="0" />
+                        <TextBlock Text="{x:Static Properties:Resources.OptionsView_Available}" />
+                    </StackPanel>
 
                     <CheckBox Content="{x:Static Properties:Resources.OptionsView_EnableAmfDecSupport}" Margin="25,5,0,0" IsEnabled="{Binding IsVceAvailable}"
                               Visibility="{Binding IsAmfdecAvailable, Converter={StaticResource boolToVisConverter}}" IsChecked="{Binding EnableAmfDecSupport}" />
 
                 </StackPanel>
                 <StackPanel Orientation="Vertical" Visibility="{Binding IsVceAvailable, Converter={StaticResource boolToVisConverter}, ConverterParameter=true}">
-                    <TextBlock Text="AMD VCN" Style="{StaticResource subHeader}" Margin="0,15,0,0" />
+                    <TextBlock Text="AMD VCN" Style="{StaticResource subHeaderSmall}" />
                     <TextBlock Text="{x:Static Properties:Resources.OptionsView_NotAvailable}" Margin="25,5,0,0" />
                 </StackPanel>
 
+                <Border Style="{StaticResource SectionDivider}" />
+
                 <!-- DirectX -->
                 <StackPanel Orientation="Vertical" Visibility="{Binding IsARMDevice, Converter={StaticResource boolToVisConverter}}">
-                    <TextBlock Text="Media Foundation (ARM Devices)" Style="{StaticResource subHeader}" Margin="0,15,0,0" />
+                    <TextBlock Text="Media Foundation (ARM Devices)" Style="{StaticResource subHeaderSmall}" />
+                    <StackPanel Orientation="Horizontal"  Margin="25,5,0,2">
+                        <Image Source="../Images/Complete.png" Width="16" Height="16"  Margin="0,0,5,0" Grid.Column="0" />
+                        <TextBlock Text="{x:Static Properties:Resources.OptionsView_Available}" />
+                    </StackPanel>
+
                     <CheckBox Content="{x:Static Properties:Resources.OptionsView_EnableDirectXDecoding}" Margin="25,5,0,0" IsEnabled="{Binding IsDirectXAvailable}" IsChecked="{Binding EnableDirectXDecoding}" />
                 </StackPanel>
                 <StackPanel Orientation="Vertical" Visibility="{Binding IsARMDevice, Converter={StaticResource boolToVisConverter}, ConverterParameter=true}">
-                    <TextBlock Text="Media Foundation (ARM Devices)" Style="{StaticResource subHeader}" Margin="0,15,0,0" />
+                    <TextBlock Text="Media Foundation (ARM Devices)" Style="{StaticResource subHeaderSmall}" />
                     <TextBlock Text="{x:Static Properties:Resources.OptionsView_NotAvailable}" Margin="25,5,0,0" />
                 </StackPanel>
 
@@ -151,13 +176,6 @@
 
 
             <TextBlock Text="{x:Static Properties:Resources.Options_Scaling}" Style="{StaticResource subHeader}" Margin="0,20,0,10" Visibility="Collapsed" />
-
-            <!--<StackPanel Orientation="Horizontal" Margin="20,0,0,0" Visibility="Collapsed">
-                            <TextBlock Text="{x:Static Properties:Resources.Options_Scaler}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                            <ComboBox  ItemsSource="{Binding ScalingOptions, Converter={StaticResource enumComboConverter}}" 
-                                       SelectedItem="{Binding SelectedScalingMode, Converter={StaticResource enumComboConverter}}" 
-                                       Width="120" VerticalAlignment="Center" />
-                        </StackPanel>-->
 
         </StackPanel>
     </StackPanel>

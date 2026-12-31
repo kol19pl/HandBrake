@@ -198,6 +198,7 @@ hb_metadata_t * hb_metadata_copy(const hb_metadata_t *src);
 void hb_metadata_close(hb_metadata_t **metadata);
 void hb_update_meta_dict(hb_dict_t * dict, const char * key, const char * value);
 const char * hb_lookup_meta_key(const char * mux_key);
+const char * hb_metadata_key_get_next(int mux, int *index);
 void hb_metadata_add_coverart( hb_metadata_t *metadata,
                                const uint8_t *data, int size,
                                int type, const char *name );
@@ -246,6 +247,7 @@ struct hb_encoder_s
 #define HB_HWACCEL_CAP_ROTATE               0x02
 #define HB_HWACCEL_CAP_FORMAT_REQUIRED      0x04
 #define HB_HWACCEL_CAP_COLOR_RANGE          0x08
+#define HB_HWACCEL_CAP_SYSTEM_MEMORY        0x10
 
 
 struct hb_hwaccel_s
@@ -540,6 +542,7 @@ const char * hb_audio_name_generate_s(const char *name,
 
 void        hb_video_quality_get_limits(uint32_t codec, float *low, float *high, float *granularity, int *direction);
 const char* hb_video_quality_get_name(uint32_t codec);
+float       hb_video_quality_get_default(uint32_t codec);
 
 int         hb_video_quality_is_supported(uint32_t codec);
 int         hb_video_bitrate_is_supported(uint32_t codec);
@@ -716,7 +719,6 @@ struct hb_job_s
 #define HB_VCODEC_QSV_MASK           0x00040000
 #define HB_VCODEC_FFMPEG_MASK        0x00010000
 
-#define HB_VCODEC_QSV_AV1_MASK       (HB_VCODEC_QSV_MASK | HB_VCODEC_AV1_MASK)
 #define HB_VCODEC_VAAPI_MASK         0x00008000
 
 #define HB_VCODEC_THEORA             0x00000001
@@ -775,6 +777,10 @@ struct hb_job_s
 #define HB_VCODEC_FFMPEG_QSV_AV1_8BIT      (0x00000070 | HB_VCODEC_FFMPEG_MASK | HB_VCODEC_QSV_MASK | HB_VCODEC_AV1_MASK)
 #define HB_VCODEC_FFMPEG_QSV_AV1_10BIT     (0x00000071 | HB_VCODEC_FFMPEG_MASK | HB_VCODEC_QSV_MASK | HB_VCODEC_AV1_MASK)
 #define HB_VCODEC_FFMPEG_QSV_AV1           HB_VCODEC_FFMPEG_QSV_AV1_8BIT
+
+#define HB_VCODEC_FFMPEG_QSV_VP9_8BIT      (0x00000072 | HB_VCODEC_FFMPEG_MASK | HB_VCODEC_QSV_MASK)
+#define HB_VCODEC_FFMPEG_QSV_VP9_10BIT     (0x00000073 | HB_VCODEC_FFMPEG_MASK | HB_VCODEC_QSV_MASK)
+#define HB_VCODEC_FFMPEG_QSV_VP9           HB_VCODEC_FFMPEG_QSV_VP9_8BIT
 
 #define HB_VCODEC_FFMPEG_VAAPI_H264  (0x00000080 | HB_VCODEC_FFMPEG_MASK | HB_VCODEC_VAAPI_MASK | HB_VCODEC_H264_MASK)
 #define HB_VCODEC_FFMPEG_VAAPI_H265  (0x00000081 | HB_VCODEC_FFMPEG_MASK | HB_VCODEC_VAAPI_MASK | HB_VCODEC_H265_MASK)
@@ -1410,6 +1416,12 @@ struct hb_title_s
     hb_spherical_mapping_t spherical_mapping;
     hb_stereo_3d_t stereo_3d;
 
+    // Multiview coding of the source video, only the base view is decoded
+    int             multiview;
+#define HB_MULTIVIEW_NONE                    0
+#define HB_MULTIVIEW_MVC                     1
+#define HB_MULTIVIEW_MVHEVC                  2
+
     hb_rational_t   vrate;
     int             crop[4];
     int             loose_crop[4];
@@ -1609,7 +1621,6 @@ extern hb_work_object_t hb_decssasub;
 extern hb_work_object_t hb_decavsub;
 extern hb_work_object_t hb_encavsub;
 extern hb_work_object_t hb_encavcodec;
-extern hb_work_object_t hb_encqsv;
 extern hb_work_object_t hb_encvt;
 extern hb_work_object_t hb_encx264;
 extern hb_work_object_t hb_enctheora;
@@ -1693,6 +1704,8 @@ struct hb_filter_object_s
     hb_fifo_t           * fifo_in;
     hb_fifo_t           * fifo_out;
 
+    int                   output_immediately;
+
     hb_subtitle_t       * subtitle;
 
     hb_filter_private_t * private_data;
@@ -1710,13 +1723,24 @@ struct hb_filter_object_s
 #endif
 };
 
+// Update win/CS/HandBrake.Interop/HandBrakeInterop/HbLib/hb_audio_filter_ids.cs when changing this enum
+// HandBrakeFilterHelpers.GetHandBrakeAudioFilters() along with the Resources (for translations) must also be updated. 
 enum
 {
     HB_AUDIO_FILTER_INVALID = 0,
     HB_AUDIO_FILTER_FIRST = 10001,
 
-    HB_AUDIO_FILTER_ACOMPRESSOR,
+    HB_AUDIO_FILTER_ADECLICK,
+    HB_AUDIO_FILTER_ADECLIP,
+    HB_AUDIO_FILTER_AFFTDN,
+    HB_AUDIO_FILTER_ANLMDN,
     HB_AUDIO_FILTER_AGATE,
+    HB_AUDIO_FILTER_ACOMPRESSOR,
+    HB_AUDIO_FILTER_ALIMITER,
+    HB_AUDIO_FILTER_DIALOGUENHANCE,
+    HB_AUDIO_FILTER_CROSSFEED,
+    HB_AUDIO_FILTER_STEREOWIDEN,
+    HB_AUDIO_FILTER_LOUDNORM,
 
     // Finally filters that don't care what order they are in,
     // except that they must be after the above filters
@@ -1731,6 +1755,7 @@ enum
     HB_FILTER_INVALID = 0,
     HB_FILTER_FIRST = 1,
 
+    HB_FILTER_ADAPTER,
     HB_FILTER_ADAPTER_VT,
     // First, filters that may change the framerate (drop or dup frames)
     HB_FILTER_DETELECINE,
@@ -1884,9 +1909,9 @@ int hb_get_color_range(int color_range);
 int hb_get_chroma_sub_sample(int format, int *h_shift, int *v_shift);
 int hb_get_best_pix_fmt(hb_job_t * job);
 
-#define HB_NEG_FLOAT_REG "(([-])?(([0-9]+([.,][0-9]+)?)|([.,][0-9]+))"
+#define HB_NEG_FLOAT_REG "((-?[0-9]+([.,][0-9]+)?)|([.,][0-9]+))"
 #define HB_FLOAT_REG     "(([0-9]+([.,][0-9]+)?)|([.,][0-9]+))"
-#define HB_NEG_INT_REG   "(([-]?[0-9]+)"
+#define HB_NEG_INT_REG   "(-?[0-9]+)"
 #define HB_INT_REG       "([0-9]+)"
 #define HB_RATIONAL_REG  "([0-9]+/[0-9]+)"
 #define HB_BOOL_REG      "(yes|no|true|false|[01])"

@@ -552,6 +552,12 @@ namespace HandBrakeWPF.ViewModels
             this.AutomaticSubtitleSelection();
         }
 
+        public void SetSubtitleBehaviours(SubtitleBehaviours subtitleBehaviours)
+        {
+            this.SubtitleBehaviours = new SubtitleBehaviours(subtitleBehaviours);
+            this.NotifyOfPropertyChange(() => this.SubtitleBehaviours); 
+        }
+
         /// <summary>
         /// Update all the UI controls based on the encode task passed in.
         /// </summary>
@@ -563,6 +569,7 @@ namespace HandBrakeWPF.ViewModels
             this.Task = task;
             this.NotifyOfPropertyChange(() => this.Task.SubtitleTracks);
             this.NotifyOfPropertyChange(() => this.Task);
+            this.OnTabStatusChanged(null);
         }
 
         public bool MatchesPreset(Preset preset)

@@ -36,6 +36,7 @@ typedef enum {
     GHB_ACTION_DESTRUCTIVE,
 } GhbActionStyle;
 
+const gchar *get_extension(signal_user_data_t *ud, GhbValue *settings);
 gboolean ghb_timer_cb(gpointer data);
 gboolean ghb_log_cb(GIOChannel *source, GIOCondition cond, gpointer data);
 void ghb_hbfd(signal_user_data_t *ud, gboolean hbfd);
@@ -50,6 +51,7 @@ GtkMessageDialog *ghb_question_dialog_new(GtkWindow *parent, GhbActionStyle acce
      const char *title, const char *format, ...) G_GNUC_PRINTF(6, 7);
 void ghb_alert_dialog_show(GtkMessageType type, const char *title,
                            const char *format, ...) G_GNUC_PRINTF(3, 4);
+void ghb_check_custom_temp_dir(const char *directory);
 GtkWidget *ghb_cancel_dialog_new(GtkWindow *parent,
     const char *title, const char *message, const char *cancel_all_button,
     const char *cancel_current_button, const char *finish_button,

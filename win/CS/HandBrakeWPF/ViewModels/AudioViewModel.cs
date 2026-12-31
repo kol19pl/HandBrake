@@ -15,7 +15,6 @@ namespace HandBrakeWPF.ViewModels
     using HandBrakeWPF.Commands;
     using HandBrakeWPF.EventArgs;
     using HandBrakeWPF.Model.Audio;
-    using HandBrakeWPF.Services.Encode.Model.Models.Filters;
     using HandBrakeWPF.Services.Interfaces;
     using HandBrakeWPF.Services.Presets.Model;
     using HandBrakeWPF.Services.Scan.Model;
@@ -250,9 +249,9 @@ namespace HandBrakeWPF.ViewModels
         {
             this.Task = task;
 
-            // Audio Behaviours
+            // Audio Behaviours. Take them from the defaults view model, which replaces encoders the container doesn't support.
             this.AudioDefaultsViewModel.Setup(preset.AudioTrackBehaviours, preset.Task.OutputFormat);
-            this.AudioBehaviours = new AudioBehaviours(preset.AudioTrackBehaviours);
+            this.AudioBehaviours = new AudioBehaviours(this.AudioDefaultsViewModel.AudioBehaviours);
             this.Task.AudioPassthruOptions = this.AudioBehaviours.AllowedPassthruOptions;
             this.Task.AudioFallbackEncoder = this.AudioBehaviours.AudioFallbackEncoder;
 
@@ -262,6 +261,12 @@ namespace HandBrakeWPF.ViewModels
             }
 
             this.NotifyOfPropertyChange(() => this.Task);
+        }
+        
+        public void SetAudioBehaviours(AudioBehaviours audioBehaviours)
+        {
+            this.AudioBehaviours = new AudioBehaviours(audioBehaviours);
+            this.NotifyOfPropertyChange(() => this.AudioBehaviours);
         }
 
         /// <summary>
@@ -275,6 +280,7 @@ namespace HandBrakeWPF.ViewModels
             this.Task = task;
             this.NotifyOfPropertyChange(() => this.Task.AudioTracks);
             this.NotifyOfPropertyChange(() => this.Task);
+            this.OnTabStatusChanged(null);
         }
 
         public bool MatchesPreset(Preset preset)
@@ -317,7 +323,7 @@ namespace HandBrakeWPF.ViewModels
                 }
             }
 
-            if (preset.AudioTrackBehaviours.AudioFallbackEncoder != this.Task.AudioFallbackEncoder)
+            if (!Equals(preset.AudioTrackBehaviours.AudioFallbackEncoder, this.Task.AudioFallbackEncoder))
             {
                 return false;
             }

@@ -447,7 +447,7 @@ namespace HandBrakeWPF.ViewModels
                                 return;
                             }
 
-                            if (value == this.SelectedTitle.SourcePath)
+                            if (value == this.SelectedTitle?.SourcePath)
                             {
                                 this.errorService.ShowMessageBox(Resources.Main_MatchingFileOverwriteWarning, Resources.Error, MessageBoxButton.OK, MessageBoxImage.Error);
                                 return;
@@ -1119,7 +1119,10 @@ namespace HandBrakeWPF.ViewModels
                 return new AddQueueError(Resources.Subtitles_WebmSubtitleIncompatibilityHeader, Resources.Main_PleaseFixSubtitleSettings, MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
-            QueueTask task = new QueueTask(new EncodeTask(this.CurrentTask), this.SelectedTitle.SourcePath, this.SelectedPreset, this.IsModifiedPreset, this.selectedTitle);
+            AudioBehaviours audioBehaviours = new AudioBehaviours(this.AudioViewModel.AudioBehaviours);
+            SubtitleBehaviours subtitleBehaviours = new SubtitleBehaviours(this.SubtitleViewModel.SubtitleBehaviours);
+
+            QueueTask task = new QueueTask(new EncodeTask(this.CurrentTask), this.SelectedTitle.SourcePath, this.SelectedPreset, this.IsModifiedPreset, this.selectedTitle, audioBehaviours, subtitleBehaviours);
 
             if (!this.queueProcessor.CheckForDestinationPathDuplicates(task.Task.Destination))
             {
@@ -2188,7 +2191,9 @@ namespace HandBrakeWPF.ViewModels
                 this.PictureSettingsViewModel.UpdateTask(this.CurrentTask);
                 this.VideoViewModel.UpdateTask(this.CurrentTask);
                 this.FiltersViewModel.UpdateTask(this.CurrentTask);
+                this.AudioViewModel.SetAudioBehaviours(this.queueEditTask?.AudioBehaviours);
                 this.AudioViewModel.UpdateTask(this.CurrentTask);
+                this.SubtitleViewModel.SetSubtitleBehaviours(this.queueEditTask?.SubtitleBehaviours);
                 this.SubtitleViewModel.UpdateTask(this.CurrentTask);
                 this.ChaptersViewModel.UpdateTask(this.CurrentTask);
                 this.MetaDataViewModel.UpdateTask(this.CurrentTask);
@@ -2676,6 +2681,7 @@ namespace HandBrakeWPF.ViewModels
             this.VideoViewModel.RefreshTask();
             this.AudioViewModel.RefreshTask(this.CurrentTask.OutputFormat);
             this.SubtitleViewModel.RefreshTask();
+            this.MetaDataViewModel.RefreshMetadataKeys();
         }
     }
 }

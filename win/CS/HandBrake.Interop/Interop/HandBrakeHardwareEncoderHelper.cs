@@ -84,23 +84,6 @@ namespace HandBrake.Interop.Interop
             }
         }
 
-        public static bool IsQsvHyperEncodeAvailable
-        {
-            get
-            {
-                try
-                {
-                    return false; // This feature has been deprecated by Intel.
-                    // return IsQsvAvailable && QsvHyperEncode > 0;
-                }
-                catch (Exception)
-                {
-                    // Silent failure. Typically this means the dll hasn't been built with --enable-qsv
-                    return false;
-                }
-            }
-        }
-
         public static bool IsQsvAvailableH264
         {
             get
@@ -161,24 +144,6 @@ namespace HandBrake.Interop.Interop
             }
         }
 
-        public static int QsvHyperEncode
-        {
-            get
-            {
-                try
-                {
-                    int adapter_index = HBFunctions.hb_qsv_get_adapter_index();
-                    return HBFunctions.hb_qsv_hyper_encode_available(adapter_index);
-                }
-                catch (Exception exc)
-                {
-                    // Silent failure. -1 means unsupported.
-                    Debug.WriteLine(exc);
-                    return -1;
-                }
-            }
-        }
-
         public static bool IsQsvAvailableH26510bit
         {
             get
@@ -218,6 +183,38 @@ namespace HandBrake.Interop.Interop
                 try
                 {
                     return (HBFunctions.hb_qsv_available() & NativeConstants.HB_VCODEC_FFMPEG_QSV_AV1_10BIT) > 0;
+                }
+                catch (Exception)
+                {
+                    // Silent failure. Typically this means the dll hasn't been built with --enable-qsv
+                    return false;
+                }
+            }
+        }
+
+        public static bool IsQsvAvailableVP9
+        {
+            get
+            {
+                try
+                {
+                    return (HBFunctions.hb_qsv_available() & NativeConstants.HB_VCODEC_FFMPEG_QSV_VP9) > 0;
+                }
+                catch (Exception)
+                {
+                    // Silent failure. Typically this means the dll hasn't been built with --enable-qsv
+                    return false;
+                }
+            }
+        }
+
+        public static bool IsQsvAvailableVP910bit
+        {
+            get
+            {
+                try
+                {
+                    return (HBFunctions.hb_qsv_available() & NativeConstants.HB_VCODEC_FFMPEG_QSV_VP9_10BIT) > 0;
                 }
                 catch (Exception)
                 {

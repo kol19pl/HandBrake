@@ -42,6 +42,18 @@ void hb_list_empty( hb_list_t ** );
 hb_title_t * hb_title_init( char * dvd, int index );
 void         hb_title_close( hb_title_t ** );
 
+// Generic memory block
+struct hb_mem_s
+{
+    void   *base; // allocation start
+    void   *data; // data start, may be offset from base per alignment
+    size_t  size; // usable bytes at data; 0 when unallocated
+};
+
+int  hb_mem_alloc( hb_mem_t *m, size_t bytes, int zero );
+int  hb_mem_alloc_aligned( hb_mem_t *m, size_t bytes, int zero, int align );
+void hb_mem_free( hb_mem_t *m );
+
 /***********************************************************************
  * hb.c
  **********************************************************************/
@@ -438,6 +450,7 @@ enum
     WORK_ENCAVSUB
 };
 
+extern hb_filter_object_t hb_filter_adapter;
 extern hb_filter_object_t hb_filter_detelecine;
 extern hb_filter_object_t hb_filter_comb_detect;
 extern hb_filter_object_t hb_filter_decomb;
@@ -477,8 +490,17 @@ extern hb_filter_object_t hb_filter_lapsharp_vt;
 extern hb_filter_object_t hb_filter_unsharp_vt;
 #endif
 
-extern hb_filter_object_t hb_filter_acompressor;
+extern hb_filter_object_t hb_filter_adeclick;
+extern hb_filter_object_t hb_filter_adeclip;
+extern hb_filter_object_t hb_filter_afftdn;
+extern hb_filter_object_t hb_filter_anlmdn;
 extern hb_filter_object_t hb_filter_agate;
+extern hb_filter_object_t hb_filter_acompressor;
+extern hb_filter_object_t hb_filter_alimiter;
+extern hb_filter_object_t hb_filter_dialoguenhance;
+extern hb_filter_object_t hb_filter_crossfeed;
+extern hb_filter_object_t hb_filter_stereowiden;
+extern hb_filter_object_t hb_filter_loudnorm;
 extern hb_filter_object_t hb_filter_avfilter_audio;
 
 extern hb_motion_metric_object_t hb_motion_metric;

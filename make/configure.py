@@ -1367,6 +1367,7 @@ def createCLI( cross = None ):
     arch.mode.cli_add_argument( grp, '--arch' )
     cpuMode.cli_add_argument( grp, '--cpu' )
     ltoMode.cli_add_argument( grp, '--lto' )
+    sanitizeMode.cli_add_argument( grp, '--sanitize' )
     grp.add_argument( '--cross', default=None, action='store', metavar='SPEC',
         help='specify GCC cross-compilation spec' )
     cli.add_argument_group( grp )
@@ -1441,7 +1442,7 @@ def createCLI( cross = None ):
     grp.add_argument( '--disable-nvenc', dest="enable_nvenc", action='store_false', help=(( 'disable %s' %h ) if h != argparse.SUPPRESS else h) )
 
     h = 'Nvidia NVDEC video decoder' if nvenc_supported else argparse.SUPPRESS
-    grp.add_argument( '--enable-nvdec', dest="enable_nvdec", default=False, action='store_true', help=(( 'enable %s' %h ) if h != argparse.SUPPRESS else h) )
+    grp.add_argument( '--enable-nvdec', dest="enable_nvdec", default=True, action='store_true', help=(( 'enable %s' %h ) if h != argparse.SUPPRESS else h) )
     grp.add_argument( '--disable-nvdec', dest="enable_nvdec", action='store_false', help=(( 'disable %s' %h ) if h != argparse.SUPPRESS else h) )
 
     h = 'VAAPI video encoder/decoder' if vaapi_supported else argparse.SUPPRESS
@@ -1636,34 +1637,29 @@ try:
     arch_gcc = None
     cross    = None
     xcode_opts = { 'disabled': False, 'config': None }
-    for i in range(len(sys.argv)):
+    i = 0
+    while i < len(sys.argv):
         if re.match( r'^--arch=(.+)$', sys.argv[i] ):
             arch_gcc = sys.argv[i][7:]
-            continue
         elif re.match( r'^--arch$', sys.argv[i] ) and ((i + 1) < len(sys.argv)):
             arch_gcc = sys.argv[i+1]
             arch_gcc = None if arch_gcc == '' else arch_gcc
             i = i + 1
-            continue
         elif re.match( r'^--cross=(.+)$', sys.argv[i] ):
             cross = sys.argv[i][8:]
-            continue
         elif re.match( r'^--cross$', sys.argv[i] ) and ((i + 1) < len(sys.argv)):
             cross = sys.argv[i+1]
             cross = None if cross == '' else cross
             i = i + 1
-            continue
         elif re.match( r'^--xcode-config=(.+)$', sys.argv[i] ):
             xcode_opts['config'] = sys.argv[i][15:]
-            continue
         elif re.match( r'^--xcode-config$', sys.argv[i] ) and ((i + 1) < len(sys.argv)):
             xcode_opts['config'] = sys.argv[i+1]
             xcode_opts['config'] = None if xcode_opts['config'] == '' else xcode_opts['config']
             i = i + 1
-            continue
         elif re.match( r'^--disable-xcode$', sys.argv[i] ):
             xcode_opts['disabled'] = True
-            continue
+        i = i + 1
 
     ## create tools in a scope
     class Tools:
@@ -1737,6 +1733,7 @@ try:
 
     cpuMode = SelectMode( 'cpu', ('none','none'), ('native','native') )
     ltoMode = SelectMode( 'lto', ('none','none'), ('off','off'), ('on','on'), ('thin','thin') )
+    sanitizeMode = SelectMode( 'sanitize', ('none','none'), ('address','address'), ('undefined','undefined'), ('address-undefined','address-undefined') )
 
     # run host tuple and arch actions
     host_tuple = HostTupleAction(cross,arch_gcc,xcode_opts)
@@ -2175,6 +2172,7 @@ int main()
     doc.add( 'GCC.O', optimizeMode.mode )
     doc.add( 'GCC.cpu', cpuMode.mode )
     doc.add( 'GCC.lto', ltoMode.mode )
+    doc.add( 'GCC.sanitize', sanitizeMode.mode )
     doc.addBlank()
     doc.addMake( '## include definitions' )
     doc.addMake( 'include $(SRC/)make/include/main.defs' )

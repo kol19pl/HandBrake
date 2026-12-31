@@ -54,7 +54,7 @@ static void filter_loop( void * );
  */
 hb_thread_t * hb_work_init( hb_list_t * jobs, volatile int * die, hb_error_code * error, hb_job_t ** job )
 {
-    hb_work_t * work = calloc( sizeof( hb_work_t ), 1 );
+    hb_work_t * work = calloc( 1, sizeof( hb_work_t ) );
 
     work->jobs      = jobs;
     work->current_job = job;
@@ -277,6 +277,11 @@ hb_work_object_t* hb_video_encoder(hb_handle_t *h, int vcodec)
         case HB_VCODEC_FFMPEG_QSV_AV1_10BIT:
             w = hb_get_work(h, WORK_ENCAVCODEC);
             w->codec_param = AV_CODEC_ID_AV1;
+            break;
+        case HB_VCODEC_FFMPEG_QSV_VP9:
+        case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
+            w = hb_get_work(h, WORK_ENCAVCODEC);
+            w->codec_param = AV_CODEC_ID_VP9;
             break;
 #endif
         case HB_VCODEC_THEORA:
@@ -862,6 +867,10 @@ void hb_display_job_info(hb_job_t *job)
 
                 hb_display_filters_info(audio->config.out.list_filter, "     ");
             }
+            char channel_layout_name[256];
+            hb_layout_get_name(audio->config.out.ch_layout,
+                               channel_layout_name, sizeof(channel_layout_name));
+            hb_log("     + ch layout: %s", channel_layout_name);
         }
     }
 }
@@ -1177,38 +1186,6 @@ static int sanitize_audio(hb_job_t *job)
             free(audio);
             continue;
         }
-        /*
-         * never properly tested w/resampling
-         * causes HandBrake GitHub issue #3533
-         */
-        if (audio->config.out.mixdown == HB_AMIXDOWN_RIGHT ||
-            audio->config.out.mixdown == HB_AMIXDOWN_LEFT)
-        {
-            if (audio->config.in.samplerate !=
-                hb_audio_samplerate_find_closest(audio->config.in.samplerate,
-                                                 audio->config.out.codec))
-            {
-                // e.g. >48 kHz input, encoder w/out >48 kHz support (currently all encoders, libhb limitation)
-                hb_log("work: unsupported samplerate %d for mixdown %s, dropping track %d",
-                       audio->config.in.samplerate,
-                       hb_mixdown_get_name(audio->config.out.mixdown),
-                       audio->config.out.track);
-                hb_list_rem(job->list_audio, audio);
-                free(audio);
-                continue;
-            }
-            if (audio->config.out.samplerate > 0 &&
-                audio->config.out.samplerate != audio->config.in.samplerate)
-            {
-                // only log if specific samplerate was requested (i.e. not automatic)
-                hb_log("work: sanitizing track %d samplerate %d to %d for mixdown %s",
-                       audio->config.out.track,
-                       audio->config.out.samplerate,
-                       audio->config.in.samplerate,
-                       hb_mixdown_get_name(audio->config.out.mixdown));
-            }
-            audio->config.out.samplerate = audio->config.in.samplerate; // no resampling
-        }
         /* Adjust output track number, in case we removed one.
          * Output tracks sadly still need to be in sequential order.
          * Note: out.track starts at 1, i starts at 0 */
@@ -1413,6 +1390,12 @@ static void sanitize_filter_list_pre(hb_job_t *job, hb_geometry_t src_geo)
 {
     hb_list_t *list = job->list_filter;
 
+    // Add adapter
+    hb_filter_object_t *filter = hb_filter_init(HB_FILTER_ADAPTER);
+    char *settings = hb_strdup_printf("rotation=%d", job->title->rotation);
+    hb_add_filter(list, filter, settings);
+    free(settings);
+
     // Add selective deinterlacing mode if comb detection is enabled
     if (hb_filter_find(list, HB_FILTER_COMB_DETECT) != NULL)
     {
@@ -1433,7 +1416,7 @@ static void sanitize_filter_list_pre(hb_job_t *job, hb_geometry_t src_geo)
     }
 
     int angle = 0;
-    hb_filter_object_t *filter = hb_filter_find(list, HB_FILTER_ROTATE);
+    filter = hb_filter_find(list, HB_FILTER_ROTATE);
     if (filter != NULL)
     {
         hb_dict_t *settings = filter->settings;
@@ -1562,6 +1545,59 @@ static void update_dolby_vision_level(hb_job_t *job)
     int bitrate = job->vquality == HB_INVALID_VIDEO_QUALITY ? job->vbitrate : -1;
     int max_rate = hb_dovi_max_rate(job->vcodec, job->width, pps, bitrate, 0, 1);
     job->dovi.dv_level = hb_dovi_level(job->width, pps, max_rate, 1);
+}
+
+static void sanitize_stereo_3d(hb_job_t *job)
+{
+    int angle = 0, hflip = 0;
+    int crop_top = 0, crop_bottom = 0, crop_left = 0, crop_right = 0;
+
+    hb_filter_object_t *filter = hb_filter_find(job->list_filter, HB_FILTER_ROTATE);
+    if (filter != NULL)
+    {
+        hb_dict_t *settings = filter->settings;
+        if (settings != NULL)
+        {
+            angle = hb_dict_get_int(settings, "angle");
+            hflip = hb_dict_get_int(settings, "hflip");
+        }
+    }
+
+    filter = hb_filter_find(job->list_filter, HB_FILTER_CROP_SCALE);
+    if (filter != NULL)
+    {
+        hb_dict_t *settings = filter->settings;
+        if (settings != NULL)
+        {
+            hb_geometry_crop_t title_geo = {0};
+            title_geo.geometry = job->title->geometry;
+
+            if (angle || hflip)
+            {
+                hb_rotate_geometry(&title_geo, &title_geo, angle, hflip);
+            }
+
+            crop_top    = hb_dict_get_int(settings, "crop-top");
+            crop_bottom = hb_dict_get_int(settings, "crop-bottom");
+            crop_left   = hb_dict_get_int(settings, "crop-left");
+            crop_right  = hb_dict_get_int(settings, "crop-right");
+
+            if (job->stereo_3d.type == HB_STEREO3D_SIDEBYSIDE &&
+                (crop_left  >= title_geo.geometry.width / 2 ||
+                 crop_right >= title_geo.geometry.width / 2))
+            {
+                job->stereo_3d.type = HB_STEREO3D_UNSET;
+                job->spherical_mapping.projection = HB_SPHERICAL_UNSET;
+            }
+            else if (job->stereo_3d.type == HB_STEREO3D_TOPBOTTOM &&
+                     (crop_top    >= title_geo.geometry.height / 2 ||
+                      crop_bottom >= title_geo.geometry.height / 2))
+            {
+                job->stereo_3d.type = HB_STEREO3D_UNSET;
+                job->spherical_mapping.projection = HB_SPHERICAL_UNSET;
+            }
+        }
+    }
 }
 
 static void sanitize_dynamic_hdr_metadata_passthru(hb_job_t *job)
@@ -1714,14 +1750,13 @@ static void sanitize_dynamic_hdr_metadata_passthru(hb_job_t *job)
 #endif
     }
 
-#if HB_PROJECT_FEATURE_QSV
-    // QSV decoder does not propagate
+    // QSV and AMF decoders does not propagate
     // the dynamic hdr side data
     if (job->passthru_dynamic_hdr_metadata)
     {
         job->hw_decode &= ~HB_DECODE_QSV;
+        job->hw_decode &= ~HB_DECODE_AMFDEC;
     }
-#endif
 }
 
 /**
@@ -1800,6 +1835,7 @@ static void do_job(hb_job_t *job)
 
         sanitize_filter_list_pre(job, title->geometry);
         sanitize_dynamic_hdr_metadata_passthru(job);
+        sanitize_stereo_3d(job);
 
         job->hw_pix_fmt = AV_PIX_FMT_NONE;
 
@@ -1827,6 +1863,7 @@ static void do_job(hb_job_t *job)
                                                   &job->hw_device_ctx);
             if (result)
             {
+                hb_log("Failure to initialise hwaccel");
                 job->hw_accel = NULL;
                 job->hw_pix_fmt = AV_PIX_FMT_NONE;
             }

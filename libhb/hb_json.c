@@ -411,6 +411,7 @@ static hb_dict_t* hb_title_to_dict_internal( hb_title_t *title )
             "HorizontalFieldOfViewDen", title->stereo_3d.horizontal_field_of_view.den);
         hb_dict_set(dict, "Stereo3D", stereo_dict);
     }
+    hb_dict_set(dict, "Multiview", hb_value_int(title->multiview));
 
     if (title->container_name != NULL)
     {
@@ -1146,7 +1147,7 @@ void hb_json_job_scan( hb_handle_t * h, const char * json_job )
 
     dict = hb_value_json(json_job);
 
-    int title_index, hw_decode, keep_duplicate_titles;
+    int title_index, hw_decode = 0, keep_duplicate_titles = 0;
     const char *path = NULL;
 
     result = json_unpack_ex(dict, &error, 0, "{s:{s:s, s:i, s?i, s?b}}",
@@ -1388,7 +1389,7 @@ hb_job_t* hb_dict_to_job( hb_handle_t * h, hb_dict_t *dict )
             for (int ii = hb_list_count(job->metadata->list_coverart) - 1; ii >= 0; ii--)
             {
                 int found = 0;
-                for (int jj = count; jj >= 0; jj--)
+                for (int jj = count - 1; jj >= 0; jj--)
                 {
                     hb_dict_t *art_dict = hb_value_array_get(art_array, jj);
                     if (art_dict)

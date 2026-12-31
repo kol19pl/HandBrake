@@ -292,23 +292,26 @@ iso639_lang_t * lang_for_code2( const char *code )
     char code_string[4];
     iso639_lang_t * lang;
 
-    code_string[0] = tolower( code[0] );
-    code_string[1] = tolower( code[1] );
-    code_string[2] = tolower( code[2] );
-    code_string[3] = 0;
-
-    if ((lang_any.iso639_2  && !strcmp(lang_any.iso639_2,  code_string)) ||
-        (lang_any.iso639_2b && !strcmp(lang_any.iso639_2b, code_string)))
+    if (strlen(code) > 2)
     {
-        return &lang_any;
-    }
+        code_string[0] = tolower( code[0] );
+        code_string[1] = tolower( code[1] );
+        code_string[2] = tolower( code[2] );
+        code_string[3] = 0;
 
-    for( lang = (iso639_lang_t*) languages; lang->eng_name; lang++ )
-    {
-        if ((lang->iso639_2  && !strcmp(lang->iso639_2,  code_string)) ||
-            (lang->iso639_2b && !strcmp(lang->iso639_2b, code_string)))
+        if ((lang_any.iso639_2  && !strcmp(lang_any.iso639_2,  code_string)) ||
+            (lang_any.iso639_2b && !strcmp(lang_any.iso639_2b, code_string)))
         {
-            return lang;
+            return &lang_any;
+        }
+
+        for( lang = (iso639_lang_t*) languages; lang->eng_name; lang++ )
+        {
+            if ((lang->iso639_2  && !strcmp(lang->iso639_2,  code_string)) ||
+                (lang->iso639_2b && !strcmp(lang->iso639_2b, code_string)))
+            {
+                return lang;
+            }
         }
     }
 
@@ -320,7 +323,7 @@ int lang_to_code(const iso639_lang_t *lang)
 {
     int code = 0;
 
-    if (lang && strlen(lang->iso639_1) >= 2)
+    if (lang && lang->iso639_1 && strlen(lang->iso639_1) >= 2)
     {
         code = (lang->iso639_1[0] << 8) | lang->iso639_1[1];
     }

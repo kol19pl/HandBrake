@@ -154,6 +154,29 @@ static const char * lookup_meta_mux_key(int meta_mux, const char * hb_key)
     return NULL;
 }
 
+const char * hb_metadata_key_get_next(int mux, int *index)
+{
+    int meta_mux;
+    switch (mux)
+    {
+        case HB_MUX_AV_MP4:  meta_mux = META_MUX_MP4; break;
+        case HB_MUX_AV_MOV:  meta_mux = META_MUX_MOV; break;
+        case HB_MUX_AV_MKV:  meta_mux = META_MUX_MKV; break;
+        case HB_MUX_AV_WEBM: meta_mux = META_MUX_WEBM; break;
+        default: return NULL;
+    }
+
+    while (metadata_keys[*index][META_HB] != NULL)
+    {
+        int current = (*index)++;
+        if (metadata_keys[current][meta_mux] != NULL)
+        {
+            return metadata_keys[current][META_HB];
+        }
+    }
+    return NULL;
+}
+
 const char * hb_lookup_meta_key(const char * mux_key)
 {
     int ii, jj;
@@ -299,6 +322,9 @@ static int avformatInit( hb_mux_object_t * m )
 
             av_dict_set(&av_opts, "brand", "mp42", 0);
             av_dict_set(&av_opts, "strict", "experimental", 0);
+            // FFmpeg 9 derives a large movie timescale (e.g. 720000)
+            // that some readers can't handle, keep 1000 as before
+            av_dict_set(&av_opts, "movie_timescale", "1000", 0);
             if (job->optimize)
                 av_dict_set(&av_opts, "movflags", "faststart+disable_chpl+write_colr", 0);
             else
@@ -312,6 +338,7 @@ static int avformatInit( hb_mux_object_t * m )
             meta_mux = META_MUX_MOV;
 
             av_dict_set(&av_opts, "strict", "experimental", 0);
+            av_dict_set(&av_opts, "movie_timescale", "1000", 0);
             if (job->optimize)
                 av_dict_set(&av_opts, "movflags", "faststart+disable_chpl+write_colr+negative_cts_offsets", 0);
             else
@@ -420,6 +447,8 @@ static int avformatInit( hb_mux_object_t * m )
         case HB_VCODEC_FFMPEG_VP9:
         case HB_VCODEC_FFMPEG_VP9_10BIT:
         case HB_VCODEC_FFMPEG_VAAPI_VP9:
+        case HB_VCODEC_FFMPEG_QSV_VP9:
+        case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
             track->st->codecpar->codec_id = AV_CODEC_ID_VP9;
             break;
 
@@ -1093,10 +1122,6 @@ static int avformatInit( hb_mux_object_t * m )
         {
             track->st->disposition |= AV_DISPOSITION_DEFAULT;
         }
-        if (subtitle->config.default_track)
-        {
-            track->st->disposition |= AV_DISPOSITION_FORCED;
-        }
 
         lang = lookup_lang_code(job->mux, subtitle->iso639_2 );
         if (lang != NULL)
@@ -1766,7 +1791,7 @@ static int avformatEnd(hb_mux_object_t *m)
 
 hb_mux_object_t * hb_mux_avformat_init( hb_job_t * job )
 {
-    hb_mux_object_t * m = calloc( sizeof( hb_mux_object_t ), 1 );
+    hb_mux_object_t * m = calloc( 1, sizeof( hb_mux_object_t ) );
     m->init      = avformatInit;
     m->mux       = avformatMux;
     m->end       = avformatEnd;

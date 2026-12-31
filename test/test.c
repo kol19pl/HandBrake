@@ -66,6 +66,7 @@
 /* Options */
 static int     debug               = HB_DEBUG_ALL;
 static int     json                = 0;
+static int     no_stdin            = 0;
 static int     inline_parameter_sets = -1;
 static int     align_av_start      = -1;
 static int     dvdnav              = 1;
@@ -143,12 +144,30 @@ static char ** normalize_mix_level       = NULL;
 static char ** audio_dither              = NULL;
 static char ** dynamic_range_compression = NULL;
 static char ** audio_gain                = NULL;
+static char ** adeclicks                 = NULL;
+static int     adeclick_disable          = 0;
+static char ** adeclips                  = NULL;
+static int     adeclip_disable           = 0;
+static char ** afftdns                   = NULL;
+static int     afftdn_disable            = 0;
+static char ** anlmeans                  = NULL;
+static int     anlmeans_disable          = 0;
+static char ** agates                    = NULL;
+static int     agate_disable             = 0;
 static char ** acompressions             = NULL;
 static char ** acompressors              = NULL;
 static char ** acompressor_tunes         = NULL;
 static int     acompressor_disable       = 0;
-static char ** agates                    = NULL;
-static int     agate_disable             = 0;
+static char ** alimiters                 = NULL;
+static int     alimiter_disable          = 0;
+static char ** adialoguenhances          = NULL;
+static int     adialoguenhance_disable   = 0;
+static char ** acrossfeeds               = NULL;
+static int     acrossfeed_disable        = 0;
+static char ** astereowidens             = NULL;
+static int     astereowiden_disable      = 0;
+static char ** aloudnorms                = NULL;
+static int     aloudnorm_disable         = 0;
 static char *  acodec_fallback           = NULL;
 static char ** anames                    = NULL;
 static char ** subtitle_lang_list        = NULL;
@@ -220,7 +239,6 @@ static int      stop_at_frame = 0;
 static uint64_t min_title_duration = 10;
 static uint64_t max_title_duration = 0;
 #if HB_PROJECT_FEATURE_QSV
-static int      qsv_async_depth    = -1;
 static int      qsv_adapter        = -1;
 static int      qsv_decode         = -1;
 #endif
@@ -368,7 +386,7 @@ void EventLoop(hb_handle_t *h, hb_dict_t *preset_dict)
     while (!die && !work_done)
     {
 #if defined( __MINGW32__ )
-        if( _kbhit() ) {
+        if( !no_stdin && _kbhit() ) {
             switch( _getch() )
             {
                 case 0x03: /* ctrl-c */
@@ -403,7 +421,11 @@ void EventLoop(hb_handle_t *h, hb_dict_t *preset_dict)
 
         FD_ZERO( &fds );
         FD_SET( STDIN_FILENO, &fds );
-        ret = select( STDIN_FILENO + 1, &fds, NULL, NULL, &tv );
+        ret = 0;
+        if( !no_stdin )
+        {
+            ret = select( STDIN_FILENO + 1, &fds, NULL, NULL, &tv );
+        }
 
         if( ret > 0 )
         {
@@ -648,9 +670,18 @@ cleanup:
     hb_str_vfree(audio_lang_list);
     hb_str_vfree(audio_gain);
     hb_str_vfree(dynamic_range_compression);
+    hb_str_vfree(adeclicks);
+    hb_str_vfree(adeclips);
+    hb_str_vfree(afftdns);
+    hb_str_vfree(anlmeans);
+    hb_str_vfree(agates);
     hb_str_vfree(acompressors);
     hb_str_vfree(acompressor_tunes);
-    hb_str_vfree(agates);
+    hb_str_vfree(alimiters);
+    hb_str_vfree(adialoguenhances);
+    hb_str_vfree(acrossfeeds);
+    hb_str_vfree(astereowidens);
+    hb_str_vfree(aloudnorms);
     hb_str_vfree(mixdowns);
     hb_str_vfree(subtitle_lang_list);
     hb_str_vfree(subtracks);
@@ -841,7 +872,10 @@ void write_chapter_names(hb_dict_t *job_dict, const char *marker_file)
                                 "ChapterList");
 
     if (chapter_array == NULL)
+    {
+        hb_close_csv_file( file );
         return;
+    }
 
     /* Parse the cells */
     while (NULL != (cell = hb_read_next_cell(file)))
@@ -1062,6 +1096,11 @@ static int HandleEvents(hb_handle_t * h, hb_dict_t *preset_dict)
                          "%02dh%02dm%02ds)", p.rate_cur, p.rate_avg,
                          p.hours, p.minutes, p.seconds );
             }
+            else if( p.rate_avg > 0 )
+            {
+                fprintf( stdout, " (%.2f fps, avg %.2f fps)",
+                        p.rate_cur, p.rate_avg);
+            }
             fflush(stdout);
             break;
 #undef p
@@ -1257,8 +1296,17 @@ static void showFilterDefault(FILE* const out, int filter_id)
         case HB_FILTER_COMB_DETECT:
         case HB_FILTER_DEBLOCK:
         case HB_FILTER_DEBAND:
-        case HB_AUDIO_FILTER_ACOMPRESSOR:
+        case HB_AUDIO_FILTER_ADECLICK:
+        case HB_AUDIO_FILTER_ADECLIP:
+        case HB_AUDIO_FILTER_AFFTDN:
+        case HB_AUDIO_FILTER_ANLMDN:
         case HB_AUDIO_FILTER_AGATE:
+        case HB_AUDIO_FILTER_ACOMPRESSOR:
+        case HB_AUDIO_FILTER_ALIMITER:
+        case HB_AUDIO_FILTER_DIALOGUENHANCE:
+        case HB_AUDIO_FILTER_CROSSFEED:
+        case HB_AUDIO_FILTER_STEREOWIDEN:
+        case HB_AUDIO_FILTER_LOUDNORM:
         {
             hb_dict_t * settings;
             settings = hb_generate_filter_settings(filter_id, preset,
@@ -1461,10 +1509,28 @@ typedef struct
 
 static const audio_filter_cli_t audio_filter_cli[] =
 {
-    { HB_AUDIO_FILTER_ACOMPRESSOR, "acompressor", "audio compressor",
+    { HB_AUDIO_FILTER_ADECLICK,       "adeclick",       "audio declick",
+      &adeclicks,    NULL,               &adeclick_disable },
+    { HB_AUDIO_FILTER_ADECLIP,        "adeclip",        "audio declip",
+      &adeclips,     NULL,               &adeclip_disable  },
+    { HB_AUDIO_FILTER_AFFTDN,         "afftdn",         "audio FFT denoise",
+      &afftdns,      NULL,               &afftdn_disable   },
+    { HB_AUDIO_FILTER_ANLMDN,         "anlmdn",         "audio NLMeans denoise",
+      &anlmeans,     NULL,               &anlmeans_disable },
+    { HB_AUDIO_FILTER_AGATE,          "agate",          "audio noise gate",
+      &agates,       NULL,               &agate_disable    },
+    { HB_AUDIO_FILTER_ACOMPRESSOR,    "acompressor",    "audio compressor",
       &acompressors, &acompressor_tunes, &acompressor_disable },
-    { HB_AUDIO_FILTER_AGATE,       "agate",       "audio noise gate",
-      &agates,       NULL,               &agate_disable },
+    { HB_AUDIO_FILTER_ALIMITER,       "alimiter",       "audio limiter",
+      &alimiters,    NULL,               &alimiter_disable  },
+    { HB_AUDIO_FILTER_DIALOGUENHANCE, "dialoguenhance", "audio dialogue enhance",
+      &adialoguenhances, NULL,           &adialoguenhance_disable },
+    { HB_AUDIO_FILTER_CROSSFEED,      "crossfeed",      "audio headphone crossfeed",
+      &acrossfeeds,   NULL,              &acrossfeed_disable },
+    { HB_AUDIO_FILTER_STEREOWIDEN,    "stereowiden",    "audio stereo widen",
+      &astereowidens, NULL,              &astereowiden_disable },
+    { HB_AUDIO_FILTER_LOUDNORM,       "loudnorm",    "audio loudness normalization",
+      &aloudnorms,    NULL,              &aloudnorm_disable },
 };
 #define AUDIO_FILTER_CLI_COUNT \
     (sizeof(audio_filter_cli) / sizeof(audio_filter_cli[0]))
@@ -1676,6 +1742,7 @@ static void ShowHelp(void)
 "   --version               Print version\n"
 "   --json                  Log title, progress, and version info in\n"
 "                           JSON format\n"
+"   --no-stdin              Do not read from stdin or the keyboard\n"
 "   -v, --verbose[=number]  Be verbose (optional argument: logging level)\n"
 "   -Z, --preset <string>   Select preset by name (case-sensitive)\n"
 "                           Enclose names containing spaces in double quotation\n"
@@ -1762,8 +1829,6 @@ static void ShowHelp(void)
 "                           the same time\n"
 "   --keep-metadata         Preserve the source's common metadata\n"
 "   --no-metadata           Disable preset 'keep-metadata'\n"
-"                           of streams so that all streams start at exactly\n"
-"                           the same time\n"
 "   --inline-parameter-sets Create adaptive streaming compatible output.\n"
 "                           Inserts parameter sets (SPS and PPS) inline\n"
 "                           in the video stream before each IDR.\n"
@@ -2020,6 +2085,51 @@ static void ShowHelp(void)
 "\n"
 "Audio Filters Options --------------------------------------------------------\n"
 "\n"
+"       --adeclick[=string] Apply a declick filter to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_ADECLICK);
+    showFilterKeys(out, HB_AUDIO_FILTER_ADECLICK);
+    showFilterDefault(out, HB_AUDIO_FILTER_ADECLICK);
+    fprintf(out,
+"       --no-adeclick       Disable preset audio declick filter.\n"
+
+"       --adeclip[=string]  Apply a declip filter to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_ADECLIP);
+    showFilterKeys(out, HB_AUDIO_FILTER_ADECLIP);
+    showFilterDefault(out, HB_AUDIO_FILTER_ADECLIP);
+    fprintf(out,
+"       --no-adeclip        Disable preset audio declip filter.\n"
+
+"       --afftdn[=string]   Apply a FFT denoise filter to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_AFFTDN);
+    showFilterKeys(out, HB_AUDIO_FILTER_AFFTDN);
+    showFilterDefault(out, HB_AUDIO_FILTER_AFFTDN);
+    fprintf(out,
+"       --no-afftdn         Disable preset audio FFT denoise filter.\n"
+
+"       --anlmeans[=string] Apply a NLMeans denoise filter to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_ANLMDN);
+    showFilterKeys(out, HB_AUDIO_FILTER_ANLMDN);
+    showFilterDefault(out, HB_AUDIO_FILTER_ANLMDN);
+    fprintf(out,
+"       --no-anlmeans       Disable preset audio NLMeans filter.\n"
+
+"       --agate[=string]    Apply a noise gate to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_AGATE);
+    showFilterKeys(out, HB_AUDIO_FILTER_AGATE);
+    showFilterDefault(out, HB_AUDIO_FILTER_AGATE);
+    fprintf(out,
+"       --no-agate          Disable the preset audio noise gate filter.\n"
+
 "       --acompressor[=string]\n"
 "                           Apply a dynamic range compressor to audio.\n"
 "                           Separate tracks by commas. An empty entry leaves\n"
@@ -2028,7 +2138,7 @@ static void ShowHelp(void)
     showFilterKeys(out, HB_AUDIO_FILTER_ACOMPRESSOR);
     showFilterDefault(out, HB_AUDIO_FILTER_ACOMPRESSOR);
     fprintf(out,
-"       --no-acompressor    Disable the audio compressor.\n"
+"       --no-acompressor    Disable the preset audio compressor filter.\n"
 "       --acompressor-tune <string>\n"
 "                           Tune the audio compressor to content type.\n"
 "                           Separate tracks by commas, or give a single value\n"
@@ -2036,14 +2146,56 @@ static void ShowHelp(void)
 "                           presets only (does not affect custom settings).\n");
     showFilterTunes(out, HB_AUDIO_FILTER_ACOMPRESSOR);
     fprintf(out,
-"       --agate[=string]    Apply a noise gate to audio.\n"
+
+"       --alimiter[=string] Apply a limiter to audio.\n"
 "                           Separate tracks by commas. An empty entry leaves\n"
 "                           the track unaffected.\n");
-    showFilterPresets(out, HB_AUDIO_FILTER_AGATE);
-    showFilterKeys(out, HB_AUDIO_FILTER_AGATE);
-    showFilterDefault(out, HB_AUDIO_FILTER_AGATE);
+    showFilterPresets(out, HB_AUDIO_FILTER_ALIMITER);
+    showFilterKeys(out, HB_AUDIO_FILTER_ALIMITER);
+    showFilterDefault(out, HB_AUDIO_FILTER_ALIMITER);
     fprintf(out,
-"       --no-agate          Disable the audio noise gate.\n"
+"       --no-alimiter       Disable the preset audio limiter filter.\n"
+
+"       --dialoguenhance[=string]\n"
+"                           Apply a dialogue enhance in stereo to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_DIALOGUENHANCE);
+    showFilterKeys(out, HB_AUDIO_FILTER_DIALOGUENHANCE);
+    showFilterDefault(out, HB_AUDIO_FILTER_DIALOGUENHANCE);
+    fprintf(out,
+"       --no-dialoguenhance Disable the preset dialogue enhance filter.\n"
+
+"       --crossfeed[=string]\n"
+"                           Apply a headphone crossfeed filter to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_CROSSFEED);
+    showFilterKeys(out, HB_AUDIO_FILTER_CROSSFEED);
+    showFilterDefault(out, HB_AUDIO_FILTER_CROSSFEED);
+    fprintf(out,
+"       --no-crossfeed      Disable the preset headphone crossfeed filter.\n"
+
+"       --stereowiden[=string]\n"
+"                           Apply a stereo widen filter to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_STEREOWIDEN);
+    showFilterKeys(out, HB_AUDIO_FILTER_STEREOWIDEN);
+    showFilterDefault(out, HB_AUDIO_FILTER_STEREOWIDEN);
+    fprintf(out,
+"       --no-stereowiden    Disable the preset stereo widen filter.\n"
+
+"       --loudnorm[=string]\n"
+"                           Apply a EBU R128 loudness normalization filter to audio.\n"
+"                           Separate tracks by commas. An empty entry leaves\n"
+"                           the track unaffected.\n");
+    showFilterPresets(out, HB_AUDIO_FILTER_LOUDNORM);
+    showFilterKeys(out, HB_AUDIO_FILTER_LOUDNORM);
+    showFilterDefault(out, HB_AUDIO_FILTER_LOUDNORM);
+    fprintf(out,
+"       --no-loudnorm       Disable the preset loudness normalization filter.\n"
+
 "\n"
 "\n"
 "Picture Options --------------------------------------------------------------\n"
@@ -2386,12 +2538,6 @@ if (hb_qsv_available())
 "   --enable-qsv-decoding   Allow QSV hardware decoding of the video track\n"
 "   --disable-qsv-decoding  Disable QSV hardware decoding of the video track,\n"
 "                           forcing software decoding instead\n"
-"   --qsv-async-depth[=number]\n"
-"                           Set the number of asynchronous operations that\n"
-"                           should be performed before the result is\n"
-"                           explicitly synchronized.\n"
-"                           Omit 'number' for zero.\n"
-"                           (default: 4)\n"
 "   --qsv-adapter[=index]\n"
 "                           Set QSV hardware graphics adapter index\n"
 "                           (default: QSV hardware graphics adapter with highest hardware generation)\n"
@@ -2600,7 +2746,6 @@ static int ParseOptions( int argc, char ** argv )
     #define ENCODER_LEVEL_LIST   291
     #define NORMALIZE_MIX        293
     #define AUDIO_DITHER         294
-    #define QSV_ASYNC_DEPTH      296
     #define QSV_ADAPTER          297
     #define QSV_IMPLEMENTATION   298
     #define FILTER_NLMEANS       299
@@ -2643,9 +2788,19 @@ static int ParseOptions( int argc, char ** argv )
     #define COLOR_RANGE                   336
     #define FILTER_BM3D                   337
     #define FILTER_DEBAND                 338
-    #define AUDIO_COMPRESSOR              339
-    #define AUDIO_GATE                    340
-    #define AUDIO_COMPRESSOR_TUNE         341
+
+    #define AUDIO_DECLICK                 339
+    #define AUDIO_DECLIP                  340
+    #define AUDIO_FFTDN                   341
+    #define AUDIO_NLMDN                   342
+    #define AUDIO_GATE                    343
+    #define AUDIO_COMPRESSOR              344
+    #define AUDIO_COMPRESSOR_TUNE         345
+    #define AUDIO_LIMITER                 346
+    #define AUDIO_DIALOGUENHANCE          347
+    #define AUDIO_CROSSFEED               348
+    #define AUDIO_STEREOWIDEN             349
+    #define AUDIO_LOUDNORM                350
 
     for( ;; )
     {
@@ -2653,12 +2808,12 @@ static int ParseOptions( int argc, char ** argv )
           {
             { "help",        no_argument,       NULL,    'h' },
             { "version",     no_argument,       NULL,    VERSION },
+            { "no-stdin",    no_argument,       &no_stdin, 1 },
             { "describe",    no_argument,       NULL,    DESCRIBE },
             { "verbose",     optional_argument, NULL,    'v' },
             { "no-dvdnav",   no_argument,       NULL,    DVDNAV },
 
 #if HB_PROJECT_FEATURE_QSV
-            { "qsv-async-depth",      required_argument, NULL,        QSV_ASYNC_DEPTH,    },
             { "qsv-adapter",          required_argument, NULL,        QSV_ADAPTER         },
             { "qsv-implementation",   required_argument, NULL,        QSV_IMPLEMENTATION, },
             { "disable-qsv-decoding", no_argument,       &qsv_decode, 0,                  },
@@ -2704,11 +2859,29 @@ static int ParseOptions( int argc, char ** argv )
             { "drc",         required_argument, NULL,    'D' },
             { "gain",        required_argument, NULL,    AUDIO_GAIN },
             { "adither",     required_argument, NULL,    AUDIO_DITHER },
+            { "adeclick",        optional_argument, NULL, AUDIO_DECLICK },
+            { "no-adeclick",     no_argument,       &adeclick_disable, 1 },
+            { "adeclip",         optional_argument, NULL, AUDIO_DECLIP },
+            { "no-adeclip",      no_argument,       &adeclip_disable, 1 },
+            { "afftdn",          optional_argument, NULL, AUDIO_FFTDN },
+            { "no-afftdn",       no_argument,       &afftdn_disable, 1 },
+            { "anlmeans",        optional_argument, NULL, AUDIO_NLMDN },
+            { "no-anlmeans",     no_argument,       &anlmeans_disable, 1 },
+            { "agate",           optional_argument, NULL, AUDIO_GATE },
+            { "no-agate",        no_argument,       &agate_disable, 1 },
             { "acompressor",     optional_argument, NULL, AUDIO_COMPRESSOR },
             { "no-acompressor",  no_argument,       &acompressor_disable, 1 },
             { "acompressor-tune",required_argument, NULL, AUDIO_COMPRESSOR_TUNE },
-            { "agate",           optional_argument, NULL, AUDIO_GATE },
-            { "no-agate",        no_argument,       &agate_disable, 1 },
+            { "alimiter",          optional_argument, NULL, AUDIO_LIMITER },
+            { "no-alimiter",       no_argument,       &alimiter_disable, 1 },
+            { "dialoguenhance",    optional_argument, NULL, AUDIO_DIALOGUENHANCE },
+            { "no-dialoguenhance", no_argument,       &adialoguenhance_disable, 1 },
+            { "crossfeed",         optional_argument, NULL, AUDIO_CROSSFEED },
+            { "no-crossfeed",      no_argument,       &acrossfeed_disable, 1 },
+            { "stereowiden",       optional_argument, NULL, AUDIO_STEREOWIDEN },
+            { "no-stereowiden",    no_argument,       &astereowiden_disable, 1 },
+            { "loudnorm",          optional_argument, NULL, AUDIO_LOUDNORM },
+            { "no-loudnorm",       no_argument,       &aloudnorm_disable, 1 },
             { "subtitle-lang-list", required_argument, NULL, SUBTITLE_LANG_LIST },
             { "all-subtitles", no_argument,     &subtitle_all, 1 },
             { "first-subtitle", no_argument,    &subtitle_all, 0 },
@@ -3059,6 +3232,26 @@ static int ParseOptions( int argc, char ** argv )
                     audio_dither = hb_str_vsplit(optarg, ',');
                 }
                 break;
+            case AUDIO_DECLICK:
+                adeclicks = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_ADECLICK), ',');
+                break;
+            case AUDIO_DECLIP:
+                adeclips = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_ADECLIP), ',');
+                break;
+            case AUDIO_FFTDN:
+                afftdns = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_AFFTDN), ',');
+                break;
+            case AUDIO_NLMDN:
+                anlmeans = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_ANLMDN), ',');
+                break;
+            case AUDIO_GATE:
+                agates = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_AGATE), ',');
+                break;
             case AUDIO_COMPRESSOR:
                 acompressors = hb_str_vsplit(
                     optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_ACOMPRESSOR), ',');
@@ -3066,9 +3259,25 @@ static int ParseOptions( int argc, char ** argv )
             case AUDIO_COMPRESSOR_TUNE:
                 acompressor_tunes = hb_str_vsplit(optarg, ',');
                 break;
-            case AUDIO_GATE:
-                agates = hb_str_vsplit(
-                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_AGATE), ',');
+            case AUDIO_LIMITER:
+                alimiters = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_ADECLICK), ',');
+                break;
+            case AUDIO_DIALOGUENHANCE:
+                adialoguenhances = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_DIALOGUENHANCE), ',');
+                break;
+            case AUDIO_CROSSFEED:
+                acrossfeeds = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_CROSSFEED), ',');
+                break;
+            case AUDIO_STEREOWIDEN:
+                astereowidens = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_STEREOWIDEN), ',');
+                break;
+            case AUDIO_LOUDNORM:
+                aloudnorms = hb_str_vsplit(
+                    optarg ? optarg : hb_filter_param_get_default_preset(HB_AUDIO_FILTER_LOUDNORM), ',');
                 break;
             case NORMALIZE_MIX:
                 normalize_mix_level = hb_str_vsplit(optarg, ',');
@@ -3675,9 +3884,6 @@ static int ParseOptions( int argc, char ** argv )
                 }
                 break;
 #if HB_PROJECT_FEATURE_QSV
-            case QSV_ASYNC_DEPTH:
-                qsv_async_depth = atoi(optarg);
-                break;
             case QSV_ADAPTER:
                 qsv_adapter = atoi(optarg);
                 break;
@@ -4549,9 +4755,18 @@ static hb_dict_t * PreparePreset(const char *preset_name)
         dynamic_range_compression != NULL ||
         audio_gain                != NULL ||
         aqualities                != NULL ||
+        adeclicks                 != NULL ||
+        adeclips                  != NULL ||
+        afftdns                   != NULL ||
+        anlmeans                  != NULL ||
+        agates                    != NULL ||
         acompressions             != NULL ||
         acompressors              != NULL ||
-        agates                    != NULL ||
+        alimiters                 != NULL ||
+        adialoguenhances          != NULL ||
+        acrossfeeds               != NULL ||
+        astereowidens             != NULL ||
+        aloudnorms                != NULL ||
         anames                    != NULL))
     {
         // No explicit audio tracks, but track settings modified.
@@ -4574,11 +4789,22 @@ static hb_dict_t * PreparePreset(const char *preset_name)
                     MAX(hb_str_vlen(arates),
                     MAX(hb_str_vlen(abitrates),
                     MAX(hb_str_vlen(aqualities),
-                    MAX(hb_str_vlen(acompressions),
-                    MAX(hb_str_vlen(acompressors),
-                    MAX(hb_str_vlen(agates),
                     MAX(hb_str_vlen(acodecs),
-                        hb_str_vlen(anames)))))))))))));
+                        hb_str_vlen(anames))))))))));
+
+        count = MAX(count,
+                MAX(hb_str_vlen(adeclicks),
+                MAX(hb_str_vlen(adeclips),
+                MAX(hb_str_vlen(afftdns),
+                MAX(hb_str_vlen(anlmeans),
+                MAX(hb_str_vlen(agates),
+                MAX(hb_str_vlen(acompressions),
+                MAX(hb_str_vlen(acompressors),
+                MAX(hb_str_vlen(alimiters),
+                MAX(hb_str_vlen(adialoguenhances),
+                MAX(hb_str_vlen(acrossfeeds),
+                MAX(hb_str_vlen(astereowidens),
+                    hb_str_vlen(aloudnorms)))))))))))));
 
         if (list_len < count)
         {
@@ -4980,11 +5206,6 @@ static hb_dict_t * PreparePreset(const char *preset_name)
                     hb_value_int(color_matrix_code));
     }
 #if HB_PROJECT_FEATURE_QSV
-    if (qsv_async_depth >= 0)
-    {
-        hb_dict_set(preset, "VideoAsyncDepth",
-                        hb_value_int(qsv_async_depth));
-    }
     if (qsv_adapter >= 0)
     {
         hb_dict_set(preset, "VideoAdapterIndex",

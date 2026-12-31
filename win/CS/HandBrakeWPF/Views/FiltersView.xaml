@@ -57,7 +57,7 @@
                     <Button.ContextMenu>
                         <ContextMenu x:Name="MainContextMenu" PlacementRectangle="{Binding RelativeSource={RelativeSource Self}}" ItemsSource="{Binding AvailableFiltersMenu}">
                             <ContextMenu.ItemContainerStyle>
-                                <Style TargetType="MenuItem">
+                                <Style TargetType="MenuItem" BasedOn="{StaticResource LocalMenuItemBaseStyle}">
                                     <Setter Property="Header" Value="{Binding Header}" />
                                     <Setter Property="ItemsSource" Value="{Binding Children}" />
                                     <Setter Property="Command" Value="{Binding DataContext.RelayCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
@@ -79,9 +79,6 @@
         <!-- Row 1 -->
         <ListView Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Stretch"
                   Margin="10,10,10,10"
-                  dd:DragDrop.DropHandler="{Binding}"
-                  dd:DragDrop.IsDragSource="True"
-                  dd:DragDrop.IsDropTarget="True"
                   Background="Transparent"
                   ItemsSource="{Binding VideoFilters}"
                   BorderBrush="{StaticResource Ui.ContrastLight}"
@@ -93,7 +90,7 @@
                         <Setter.Value>
                             <ControlTemplate TargetType="{x:Type GridViewColumnHeader}">
                                 <Border BorderBrush="{StaticResource Ui.ContrastLight}" BorderThickness="0,0,0,1" Margin="0,0,0,5">
-                                    <TextBlock Text="{TemplateBinding Content}" TextAlignment="Left" Margin="0,2,0,3" Style="{StaticResource sectionHeader}"
+                                    <TextBlock Text="{TemplateBinding Content}" TextAlignment="Left" Margin="10,2,0,3" Style="{StaticResource sectionHeader}"
                                                TextTrimming="CharacterEllipsis"/>
                                 </Border>
                             </ControlTemplate>
@@ -107,7 +104,7 @@
 
                     <MenuItem Header="{x:Static Properties:Resources.FilterView_AddFilter}" ItemsSource="{Binding AvailableFiltersMenu}">
                         <MenuItem.ItemContainerStyle>
-                            <Style TargetType="MenuItem">
+                            <Style TargetType="MenuItem" BasedOn="{StaticResource LocalMenuItemBaseStyle}">
                                 <Setter Property="Header" Value="{Binding Header}" />
                                 <Setter Property="ItemsSource" Value="{Binding Children}" />
                                 <Setter Property="Command" Value="{Binding DataContext.RelayCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
@@ -138,7 +135,7 @@
             </ListView.InputBindings>
 
             <ListView.ItemContainerStyle>
-                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource ModernListBoxItemStyle}">
                     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                     <Setter Property="Margin" Value="0,0,0,1" />
                     <EventSetter Event="PreviewMouseRightButtonDown" Handler="ListViewItem_PreviewMouseRightButtonDown" />
@@ -173,8 +170,6 @@
                                 <RowDefinition Height="28" />
                             </Grid.RowDefinitions>
 
-                            <Image Width="16" Source="{Binding Converter={StaticResource themeConverter}, ConverterParameter='Reorder.png'}" />
-
                             <!--  Row 1  -->
                             <TextBlock Text="{Binding DisplayName}" Grid.Column="1" Margin="5,0,0,0" />
 
@@ -186,7 +181,7 @@
                                       ItemsSource="{Binding AvailableTunes}" SelectedItem="{Binding Tune}" Visibility="{Binding CanSetTune, Converter={StaticResource boolToVisConverter}}"
                                       AutomationProperties.Name="{x:Static Properties:Resources.FilterView_Tune}" />
 
-                            <TextBox Text="{Binding CustomOptions}" Grid.Column="4" Margin="5,0,5,0" HorizontalAlignment="Stretch" ToolTip="{x:Static Properties:Resources.AVFilterView_CustomOptionsTooltip}"
+                            <TextBox Text="{Binding CustomOptions, UpdateSourceTrigger=PropertyChanged}" Grid.Column="4" Margin="5,0,5,0" HorizontalAlignment="Stretch" VerticalAlignment="Center" ToolTip="{x:Static Properties:Resources.AVFilterView_CustomOptionsTooltip}"
                                      Visibility="{Binding AllowsCustomOptions, Converter={StaticResource boolToVisConverter}}"
                                      AutomationProperties.Name="{x:Static Properties:Resources.FilterView_Custom}" />
                         </Grid>

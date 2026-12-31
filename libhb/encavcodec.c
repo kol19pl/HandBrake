@@ -124,6 +124,21 @@ static const char * const h26x_nvenc_preset_names[] =
     "fastest", "faster", "fast", "medium", "slow", "slower", "slowest", NULL
 };
 
+static const char * const h264_nvenc_tune_names[] =
+{
+    "none", "lossless", "hq", "ll", "ull", NULL
+};
+
+static const char * const h265_nvenc_tune_names[] =
+{
+    "none", "lossless", "uhq", "hq", "ll", "ull", NULL
+};
+
+static const char * const av1_nvenc_tune_names[] =
+{
+    "none", "uhq", "hq", "ll", "ull", NULL
+};
+
 static const char * const ffv1_preset_names[] =
 {
     "default", "preservation", NULL
@@ -221,7 +236,7 @@ static const char * const av1_vaapi_level_values[] =
     // "auto", "2.0", "2.1", "2.2", "2.3", "3.0", "3.1", "3.2",
         "-99", "0",   "1",   "1",   "1",   "4",   "5",   "5",
     // "3.3", "4.0", "4.1", "4.2", "4.3", "5.0", "5.1", "5.2",
-       "5",   "8",   "9",   "9",   "9",   "12",  "13",  "14"
+       "5",   "8",   "9",   "9",   "9",   "12",  "13",  "14",
     // "5.3", "6.0", "6.1", "6.2", "6.3", NULL,
        "15",  "16",  "17",  "18",  "19",  NULL
 };
@@ -396,6 +411,13 @@ int encavcodecInit( hb_work_object_t * w, hb_job_t * job )
                 case HB_VCODEC_FFMPEG_VAAPI_VP9:
                     hb_log("encavcodecInit: VP9 (vaapi)");
                     codec_name = "vp9_vaapi";
+                    break;
+#endif
+#if HB_PROJECT_FEATURE_QSV
+                case HB_VCODEC_FFMPEG_QSV_VP9:
+                case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
+                    hb_log("encavcodecInit: VP9 (Intel Quick Sync Video)");
+                    codec_name = "vp9_qsv";
                     break;
 #endif
                 default:
@@ -637,6 +659,10 @@ int encavcodecInit( hb_work_object_t * w, hb_job_t * job )
 #if HB_PROJECT_FEATURE_QSV
     if (hb_qsv_is_ffmpeg_supported_codec(job->vcodec))
     {
+        if (!(job->hw_decode & HB_DECODE_QSV))
+        {
+            hb_qsv_setup_job(job);
+        }
         hb_qsv_apply_encoder_options(&pv->qsv_data, job, &av_opts);
     }
 #endif
@@ -677,9 +703,8 @@ int encavcodecInit( hb_work_object_t * w, hb_job_t * job )
 
             if (job->vbitrate == pv->qsv_data.param.rc.vbv_max_bitrate)
             {
-                char maxrate[7];
-                snprintf(maxrate, 7, "%d", (int)context->bit_rate);
-                av_dict_set( &av_opts, "maxrate", maxrate, 0 );
+                // maxrate == bitrate makes libavcodec pick CBR
+                av_dict_set_int( &av_opts, "maxrate", context->bit_rate, 0 );
             }
         }
 #endif
@@ -717,7 +742,8 @@ int encavcodecInit( hb_work_object_t * w, hb_job_t * job )
 
         //Set constant quality for libvpx
         if ( w->codec_param == AV_CODEC_ID_VP8 ||
-             w->codec_param == AV_CODEC_ID_VP9 )
+             (w->codec_param == AV_CODEC_ID_VP9 &&
+              !(job->vcodec & HB_VCODEC_QSV_MASK)) )
         {
             if (w->codec_param == AV_CODEC_ID_VP9 && job->vquality == 0)
             {
@@ -943,11 +969,22 @@ int encavcodecInit( hb_work_object_t * w, hb_job_t * job )
     else
     {
 #if HB_PROJECT_FEATURE_QSV
-        if (hb_qsv_is_ffmpeg_supported_codec(job->vcodec) && !job->hw_device_ctx)
+        if (hb_qsv_is_ffmpeg_supported_codec(job->vcodec))
         {
-            hb_hwaccel_hw_device_ctx_init(AV_HWDEVICE_TYPE_QSV,
-                                          job->hw_device_index,
-                                          (void **)&context->hw_device_ctx);
+            AVBufferRef *job_device_ref = job->hw_device_ctx;
+            if (job_device_ref &&
+                ((AVHWDeviceContext *)job_device_ref->data)->type == AV_HWDEVICE_TYPE_QSV)
+            {
+                // Use the device of the decoder, it is already
+                // opened on the selected adapter
+                context->hw_device_ctx = av_buffer_ref(job_device_ref);
+            }
+            else
+            {
+                hb_hwaccel_hw_device_ctx_init(AV_HWDEVICE_TYPE_QSV,
+                                              job->hw_device_index,
+                                              (void **)&context->hw_device_ctx);
+            }
 
             if (context->hw_device_ctx == NULL)
             {
@@ -1023,7 +1060,15 @@ int encavcodecInit( hb_work_object_t * w, hb_job_t * job )
     }
     else if (job->vcodec == HB_VCODEC_FFMPEG_VCE_H265 || job->vcodec == HB_VCODEC_FFMPEG_VCE_H265_10BIT)
     {
-        context->profile = AV_PROFILE_UNKNOWN;
+        if (job->vcodec == HB_VCODEC_FFMPEG_VCE_H265)
+        {
+            context->profile = AV_PROFILE_HEVC_MAIN;
+        }
+        else if (job->vcodec == HB_VCODEC_FFMPEG_VCE_H265_10BIT)
+        {
+            context->profile = AV_PROFILE_HEVC_MAIN_10;
+        }
+
         if (job->encoder_profile != NULL && *job->encoder_profile)
         {
             if (!strcasecmp(job->encoder_profile, "main")) {
@@ -1423,7 +1468,7 @@ int encavcodecInit( hb_work_object_t * w, hb_job_t * job )
             NULL != av_opts_string)
         {
             hb_log("encavcodec: avcodec_open options: %s", av_opts_string);
-            free(av_opts_string);
+            av_free(av_opts_string);
         }
         else
         {
@@ -1667,7 +1712,11 @@ static void get_packets( hb_work_object_t * w, hb_buffer_list_t * list )
         }
         if (ret < 0)
         {
-            hb_log("encavcodec: avcodec_receive_packet failed");
+            // No packet was returned, the encoder can return
+            // the same error again, so do not loop on it
+            hb_error("encavcodec: avcodec_receive_packet failed, error code: %s",
+                     av_err2str(ret));
+            break;
         }
 
         out = hb_buffer_init(pv->pkt->size);
@@ -1677,7 +1726,7 @@ static void get_packets( hb_work_object_t * w, hb_buffer_list_t * list )
         out->size       = pv->pkt->size;
         out->s.start    = get_frame_start(pv, frameno);
         out->s.duration = get_frame_duration(pv, frameno);
-        out->s.stop     = out->s.stop + out->s.duration;
+        out->s.stop     = out->s.start + out->s.duration;
         out->s.frametype = convert_pict_type(pv->pkt, &out->s.flags);
 
         if (out->s.flags & HB_FLAG_FRAMETYPE_KEY)
@@ -2040,6 +2089,8 @@ static int apply_encoder_preset(int vcodec, AVCodecContext *context,
         case HB_VCODEC_FFMPEG_QSV_H265_10BIT:
         case HB_VCODEC_FFMPEG_QSV_AV1:
         case HB_VCODEC_FFMPEG_QSV_AV1_10BIT:
+        case HB_VCODEC_FFMPEG_QSV_VP9:
+        case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
             preset = hb_map_qsv_preset_name(preset);
             av_dict_set( av_opts, "preset", preset, 0);
             hb_log("encavcodec: encoding with preset %s", preset);
@@ -2061,6 +2112,16 @@ static int apply_vp9_tune(AVDictionary ** av_opts, const char * tune)
     return 0;
 }
 
+static int apply_nvenc_tune(AVDictionary ** av_opts, const char * tune)
+{
+    if (tune == NULL || tune[0] == 0 || !strcasecmp(tune, "none"))
+    {
+        return 0;
+    }
+    av_dict_set(av_opts, "tune", tune, 0);
+    return 0;
+}
+
 static int apply_encoder_tune(int vcodec, AVDictionary ** av_opts,
                                 const char * tune)
 {
@@ -2069,6 +2130,13 @@ static int apply_encoder_tune(int vcodec, AVDictionary ** av_opts,
         case HB_VCODEC_FFMPEG_VP9:
         case HB_VCODEC_FFMPEG_VP9_10BIT:
             return apply_vp9_tune(av_opts, tune);
+        case HB_VCODEC_FFMPEG_NVENC_H264:
+        case HB_VCODEC_FFMPEG_NVENC_H264_10BIT:
+        case HB_VCODEC_FFMPEG_NVENC_H265:
+        case HB_VCODEC_FFMPEG_NVENC_H265_10BIT:
+        case HB_VCODEC_FFMPEG_NVENC_AV1:
+        case HB_VCODEC_FFMPEG_NVENC_AV1_10BIT:
+            return apply_nvenc_tune(av_opts, tune);
         default:
             break;
     }
@@ -2150,7 +2218,7 @@ static int apply_encoder_level(AVCodecContext *context, AVDictionary **av_opts, 
             break;
     }
 
-    context->level = AV_FIELD_UNKNOWN;
+    context->level = AV_LEVEL_UNKNOWN;
 
     if (level_names == NULL || level_values == NULL)
     {
@@ -2225,6 +2293,8 @@ const char* const* hb_av_preset_get_names(int encoder)
         case HB_VCODEC_FFMPEG_QSV_H265_10BIT:
         case HB_VCODEC_FFMPEG_QSV_AV1:
         case HB_VCODEC_FFMPEG_QSV_AV1_10BIT:
+        case HB_VCODEC_FFMPEG_QSV_VP9:
+        case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
             return hb_qsv_preset_get_names();
 #endif
 
@@ -2240,6 +2310,15 @@ const char* const* hb_av_tune_get_names(int encoder)
         case HB_VCODEC_FFMPEG_VP9:
         case HB_VCODEC_FFMPEG_VP9_10BIT:
             return vp9_tune_names;
+        case HB_VCODEC_FFMPEG_NVENC_H264:
+        case HB_VCODEC_FFMPEG_NVENC_H264_10BIT:
+            return h264_nvenc_tune_names;
+        case HB_VCODEC_FFMPEG_NVENC_H265:
+        case HB_VCODEC_FFMPEG_NVENC_H265_10BIT:
+            return h265_nvenc_tune_names;
+        case HB_VCODEC_FFMPEG_NVENC_AV1:
+        case HB_VCODEC_FFMPEG_NVENC_AV1_10BIT:
+            return av1_nvenc_tune_names;
         default:
             return empty_tune_names;
     }
@@ -2363,10 +2442,12 @@ const int* hb_av_get_pix_fmts(int encoder, const char *profile)
         case HB_VCODEC_FFMPEG_QSV_H264:
         case HB_VCODEC_FFMPEG_QSV_H265:
         case HB_VCODEC_FFMPEG_QSV_AV1:
+        case HB_VCODEC_FFMPEG_QSV_VP9:
             return qsv_pix_formats;
 
         case HB_VCODEC_FFMPEG_QSV_H265_10BIT:
         case HB_VCODEC_FFMPEG_QSV_AV1_10BIT:
+        case HB_VCODEC_FFMPEG_QSV_VP9_10BIT:
             return qsv_10bit_pix_formats;
 
         case HB_VCODEC_FFMPEG_MPEG2:

@@ -70,6 +70,15 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Move the original source file to the Recycle Bin after a successful encode.
+        /// </summary>
+        public static string Options_RecycleOriginalAfterEncode {
+            get {
+                return ResourceManager.GetString("Options_RecycleOriginalAfterEncode", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to This program is free software; you can redistribute it and/or
         ///modify it under the terms of the GNU General Public License
         ///as published by the Free Software Foundation; either version 2
@@ -419,7 +428,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Passthru Track Names.
+        ///   Looks up a localized string similar to Passthru Track Names from source.
         /// </summary>
         public static string AudioDefaultsView_PassthruTrackNames {
             get {
@@ -428,11 +437,56 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Source Track Selection.
+        ///   Looks up a localized string similar to Automatically generate a name for the output track based on the output settings..
         /// </summary>
-        public static string AudioDefaultView_Behaviours {
+        public static string AudioDefaultView_AutoNamingTooltip {
             get {
-                return ResourceManager.GetString("AudioDefaultView_Behaviours", resourceCulture);
+                return ResourceManager.GetString("AudioDefaultView_AutoNamingTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a source is loaded, these settings determine which audio tracks are added automatically and how they are configured for output..
+        /// </summary>
+        public static string AudioDefaultView_ExplanationSubTitle {
+            get {
+                return ResourceManager.GetString("AudioDefaultView_ExplanationSubTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If source track does not match the above codecs:.
+        /// </summary>
+        public static string AudioDefaultView_OtherwiseFallbackHelp {
+            get {
+                return ResourceManager.GetString("AudioDefaultView_OtherwiseFallbackHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Passthru Behaviour.
+        /// </summary>
+        public static string AudioDefaultView_PassthruBehaviourTab {
+            get {
+                return ResourceManager.GetString("AudioDefaultView_PassthruBehaviourTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Track Naming.
+        /// </summary>
+        public static string AudioDefaultView_TrackNamingTab {
+            get {
+                return ResourceManager.GetString("AudioDefaultView_TrackNamingTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Track Selection.
+        /// </summary>
+        public static string AudioDefaultView_TrackSelectionTab {
+            get {
+                return ResourceManager.GetString("AudioDefaultView_TrackSelectionTab", resourceCulture);
             }
         }
         
@@ -590,6 +644,15 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Otherwise, if the source track does not match the above codec(s) :.
+        /// </summary>
+        public static string AudioView_OtherwiseFallbackHelp {
+            get {
+                return ResourceManager.GetString("AudioView_OtherwiseFallbackHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Quality.
         /// </summary>
         public static string AudioView_Quality {
@@ -671,7 +734,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to When &apos;Auto Passthru&apos; is selected as the audio codec..
+        ///   Looks up a localized string similar to When &apos;Auto Passthru&apos; is selected as the audio codec on the &apos;Track Selection&apos; tab..
         /// </summary>
         public static string AudioView_WhenAutoPassthru {
             get {
@@ -712,6 +775,33 @@ namespace HandBrakeWPF.Properties {
         public static string AudioViewModel_SwitchBackToTracks {
             get {
                 return ResourceManager.GetString("AudioViewModel_SwitchBackToTracks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Custom options for this filter..
+        /// </summary>
+        public static string AVFilterView_CustomOptionsTooltip {
+            get {
+                return ResourceManager.GetString("AVFilterView_CustomOptionsTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Presets for this filter..
+        /// </summary>
+        public static string AVFilterView_PresetTooltip {
+            get {
+                return ResourceManager.GetString("AVFilterView_PresetTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tunes for this filter..
+        /// </summary>
+        public static string AVFilterView_TuneTooltip {
+            get {
+                return ResourceManager.GetString("AVFilterView_TuneTooltip", resourceCulture);
             }
         }
         
@@ -1078,6 +1168,42 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Save Image As....
+        /// </summary>
+        public static string CoverArtPreviewView_SaveAs {
+            get {
+                return ResourceManager.GetString("CoverArtPreviewView_SaveAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to save the cover art: {0}.
+        /// </summary>
+        public static string CoverArtPreviewView_SaveError {
+            get {
+                return ResourceManager.GetString("CoverArtPreviewView_SaveError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The original cover art is no longer available to save..
+        /// </summary>
+        public static string CoverArtPreviewView_SaveUnavailable {
+            get {
+                return ResourceManager.GetString("CoverArtPreviewView_SaveUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} (Scale: {1}%).
+        /// </summary>
+        public static string CoverArtPreviewView_ScaledTitle {
+            get {
+                return ResourceManager.GetString("CoverArtPreviewView_ScaledTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Automatic.
         /// </summary>
         public static string CropMode_Auto {
@@ -1349,11 +1475,65 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Compressor.
+        /// </summary>
+        public static string Filter_acompressor {
+            get {
+                return ResourceManager.GetString("Filter_acompressor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Declick.
+        /// </summary>
+        public static string Filter_adeclick {
+            get {
+                return ResourceManager.GetString("Filter_adeclick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Declip.
+        /// </summary>
+        public static string Filter_adeclip {
+            get {
+                return ResourceManager.GetString("Filter_adeclip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FFT Denoiser.
+        /// </summary>
+        public static string Filter_afftdn {
+            get {
+                return ResourceManager.GetString("Filter_afftdn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Noise Gate.
         /// </summary>
         public static string Filter_agate {
             get {
                 return ResourceManager.GetString("Filter_agate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Limiter.
+        /// </summary>
+        public static string Filter_alimiter {
+            get {
+                return ResourceManager.GetString("Filter_alimiter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NLMeans Denoiser.
+        /// </summary>
+        public static string Filter_anlmdn {
+            get {
+                return ResourceManager.GetString("Filter_anlmdn", resourceCulture);
             }
         }
         
@@ -1439,6 +1619,15 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Headphone Crossfeed.
+        /// </summary>
+        public static string Filter_crossfeed {
+            get {
+                return ResourceManager.GetString("Filter_crossfeed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Deband.
         /// </summary>
         public static string Filter_deband {
@@ -1475,6 +1664,15 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Dialogue Enhance.
+        /// </summary>
+        public static string Filter_dialoguenhance {
+            get {
+                return ResourceManager.GetString("Filter_dialoguenhance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Grayscale.
         /// </summary>
         public static string Filter_grayscale {
@@ -1502,11 +1700,29 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Loudness Normalization.
+        /// </summary>
+        public static string Filter_loudnorm {
+            get {
+                return ResourceManager.GetString("Filter_loudnorm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to NLMeans.
         /// </summary>
         public static string Filter_nlmeans {
             get {
                 return ResourceManager.GetString("Filter_nlmeans", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stereo Widen.
+        /// </summary>
+        public static string Filter_stereowiden {
+            get {
+                return ResourceManager.GetString("Filter_stereowiden", resourceCulture);
             }
         }
         
@@ -1770,34 +1986,7 @@ namespace HandBrakeWPF.Properties {
                 return ResourceManager.GetString("FilterView_Custom", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Presets for this filter..
-        /// </summary>
-        public static string AVFilterView_PresetTooltip {
-            get {
-                return ResourceManager.GetString("AVFilterView_PresetTooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Tunes for this filter..
-        /// </summary>
-        public static string AVFilterView_TuneTooltip {
-            get {
-                return ResourceManager.GetString("AVFilterView_TuneTooltip", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Custom options for this filter..
-        /// </summary>
-        public static string AVFilterView_CustomOptionsTooltip {
-            get {
-                return ResourceManager.GetString("AVFilterView_CustomOptionsTooltip", resourceCulture);
-            }
-        }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Filter.
         /// </summary>
@@ -1891,7 +2080,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Copy to Clipboard.
+        ///   Looks up a localized string similar to Copy.
         /// </summary>
         public static string Generic_CopyToClipboard {
             get {
@@ -1990,7 +2179,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Choose log file :.
+        ///   Looks up a localized string similar to Log file:.
         /// </summary>
         public static string LogView_ChooseLogFile {
             get {
@@ -1999,7 +2188,16 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Copy to clipboard.
+        ///   Looks up a localized string similar to Clear Completed.
+        /// </summary>
+        public static string LogView_ClearCompletedLogs {
+            get {
+                return ResourceManager.GetString("LogView_ClearCompletedLogs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy.
         /// </summary>
         public static string LogView_CopyClipboard {
             get {
@@ -2013,6 +2211,24 @@ namespace HandBrakeWPF.Properties {
         public static string LogView_EncodeLog {
             get {
                 return ResourceManager.GetString("LogView_EncodeLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Log Directory Size: .
+        /// </summary>
+        public static string LogView_LogDirectorySize {
+            get {
+                return ResourceManager.GetString("LogView_LogDirectorySize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Log Files: .
+        /// </summary>
+        public static string LogView_LogFiles {
+            get {
+                return ResourceManager.GetString("LogView_LogFiles", resourceCulture);
             }
         }
         
@@ -2031,6 +2247,15 @@ namespace HandBrakeWPF.Properties {
         public static string LogView_ScanLog {
             get {
                 return ResourceManager.GetString("LogView_ScanLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search ....
+        /// </summary>
+        public static string LogView_Search {
+            get {
+                return ResourceManager.GetString("LogView_Search", resourceCulture);
             }
         }
         
@@ -2800,7 +3025,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to _HandBrake Documentation (HTTPS).
+        ///   Looks up a localized string similar to _HandBrake User Guide (Online).
         /// </summary>
         public static string MainView_HandBrakeDocs {
             get {
@@ -2890,7 +3115,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Download Development Builds (HTTPS).
+        ///   Looks up a localized string similar to Download Development Builds (Online).
         /// </summary>
         public static string MainView_NightlyBuildsUpdate {
             get {
@@ -3577,6 +3802,105 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Clear Added Fields.
+        /// </summary>
+        public static string MetaData_ClearAddedFields {
+            get {
+                return ResourceManager.GetString("MetaData_ClearAddedFields", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export Metadata....
+        /// </summary>
+        public static string MetaData_Export {
+            get {
+                return ResourceManager.GetString("MetaData_Export", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to export metadata: {0}.
+        /// </summary>
+        public static string MetaData_ExportFailed {
+            get {
+                return ResourceManager.GetString("MetaData_ExportFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Metadata field.
+        /// </summary>
+        public static string MetaData_Field {
+            get {
+                return ResourceManager.GetString("MetaData_Field", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import Metadata....
+        /// </summary>
+        public static string MetaData_Import {
+            get {
+                return ResourceManager.GetString("MetaData_Import", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to import metadata: {0}.
+        /// </summary>
+        public static string MetaData_ImportFailed {
+            get {
+                return ResourceManager.GetString("MetaData_ImportFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The following tags were not imported because they are unsupported for this output format:{0}{1}.
+        /// </summary>
+        public static string MetaData_ImportSkippedTags {
+            get {
+                return ResourceManager.GetString("MetaData_ImportSkippedTags", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid text metadata on line {0}. Expected key=value..
+        /// </summary>
+        public static string MetaData_InvalidTxtLine {
+            get {
+                return ResourceManager.GetString("MetaData_InvalidTxtLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file &quot;{0}&quot; already exists. Do you want to overwrite it?.
+        /// </summary>
+        public static string MetaData_OverwritePrompt {
+            get {
+                return ResourceManager.GetString("MetaData_OverwritePrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset Metadata.
+        /// </summary>
+        public static string MetaData_Reset {
+            get {
+                return ResourceManager.GetString("MetaData_Reset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset metadata to the selected title? All metadata changes will be lost..
+        /// </summary>
+        public static string MetaData_ResetPrompt {
+            get {
+                return ResourceManager.GetString("MetaData_ResetPrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Actors:.
         /// </summary>
         public static string MetadataView_Actors {
@@ -3843,15 +4167,6 @@ namespace HandBrakeWPF.Properties {
         public static string Options_ClearCompleted {
             get {
                 return ResourceManager.GetString("Options_ClearCompleted", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Move the original source file to the Recycle Bin after a successful encode.
-        /// </summary>
-        public static string Options_RecycleOriginalAfterEncode {
-            get {
-                return ResourceManager.GetString("Options_RecycleOriginalAfterEncode", resourceCulture);
             }
         }
         
@@ -4613,14 +4928,14 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Prefer use of AMD AMFDec for decoding video when using the AMFEnc encoder and the hardware is available for use..
+        ///   Looks up a localized string similar to Prefer use of AMF AMFDec for decoding video when using the AMFEnc encoder and the hardware is available for use..
         /// </summary>
         public static string OptionsView_EnableAmfDecSupport {
             get {
                 return ResourceManager.GetString("OptionsView_EnableAmfDecSupport", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Allow use of DirectX Decoding.
         /// </summary>
@@ -4654,15 +4969,6 @@ namespace HandBrakeWPF.Properties {
         public static string OptionsView_EnableQuicksyncEncoding {
             get {
                 return ResourceManager.GetString("OptionsView_EnableQuicksyncEncoding", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Enable QuickSync Deep Link Hyper Encode.
-        /// </summary>
-        public static string OptionsView_EnableQuicksyncHyperEncode {
-            get {
-                return ResourceManager.GetString("OptionsView_EnableQuicksyncHyperEncode", resourceCulture);
             }
         }
         
@@ -4747,15 +5053,6 @@ namespace HandBrakeWPF.Properties {
         public static string OptionsView_HardwareDetectFailed {
             get {
                 return ResourceManager.GetString("OptionsView_HardwareDetectFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Prefers the use of multiple media engines to speed up a single encode where supported. Disable to allow load balancing multiple parallel encodes across media engines..
-        /// </summary>
-        public static string OptionsView_HyperEncodeDescription {
-            get {
-                return ResourceManager.GetString("OptionsView_HyperEncodeDescription", resourceCulture);
             }
         }
         
@@ -5062,6 +5359,15 @@ namespace HandBrakeWPF.Properties {
         public static string OptionsView_SimultaneousHardwareLimitNotice {
             get {
                 return ResourceManager.GetString("OptionsView_SimultaneousHardwareLimitNotice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Icons:.
+        /// </summary>
+        public static string OptionsView_ThemeImageType {
+            get {
+                return ResourceManager.GetString("OptionsView_ThemeImageType", resourceCulture);
             }
         }
         
@@ -5925,11 +6231,11 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Preset Description:.
+        ///   Looks up a localized string similar to Clear search.
         /// </summary>
-        public static string PresetPane_Desc {
+        public static string PresetPane_ClearSearch {
             get {
-                return ResourceManager.GetString("PresetPane_Desc", resourceCulture);
+                return ResourceManager.GetString("PresetPane_ClearSearch", resourceCulture);
             }
         }
         
@@ -5975,6 +6281,15 @@ namespace HandBrakeWPF.Properties {
         public static string PresetPane_MoveUp {
             get {
                 return ResourceManager.GetString("PresetPane_MoveUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search ....
+        /// </summary>
+        public static string PresetPane_Search {
+            get {
+                return ResourceManager.GetString("PresetPane_Search", resourceCulture);
             }
         }
         
@@ -6312,6 +6627,24 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Max Duration:.
+        /// </summary>
+        public static string QueueSelectionView_MaxDuration {
+            get {
+                return ResourceManager.GetString("QueueSelectionView_MaxDuration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Min Duration:.
+        /// </summary>
+        public static string QueueSelectionView_MinDuration {
+            get {
+                return ResourceManager.GetString("QueueSelectionView_MinDuration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Range Limits:.
         /// </summary>
         public static string QueueSelectionView_RangeLimits {
@@ -6321,7 +6654,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Limit the length of the titles added to the queue..
+        ///   Looks up a localized string similar to Apply the following Limits when adding titles to the queue..
         /// </summary>
         public static string QueueSelectionView_RangeLimitsDesc {
             get {
@@ -6344,6 +6677,15 @@ namespace HandBrakeWPF.Properties {
         public static string QueueSelectionView_Title {
             get {
                 return ResourceManager.GetString("QueueSelectionView_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to (Displaying {0} of {1}).
+        /// </summary>
+        public static string QueueSelectionView_TitleCountDisplay {
+            get {
+                return ResourceManager.GetString("QueueSelectionView_TitleCountDisplay", resourceCulture);
             }
         }
         
@@ -6471,6 +6813,24 @@ namespace HandBrakeWPF.Properties {
         public static string QueueView_ClearSelected {
             get {
                 return ResourceManager.GetString("QueueView_ClearSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Complete Current and Stop.
+        /// </summary>
+        public static string QueueView_CompleteCurrentAndStop {
+            get {
+                return ResourceManager.GetString("QueueView_CompleteCurrentAndStop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Content.
+        /// </summary>
+        public static string QueueView_ContentStats {
+            get {
+                return ResourceManager.GetString("QueueView_ContentStats", resourceCulture);
             }
         }
         
@@ -6615,6 +6975,15 @@ namespace HandBrakeWPF.Properties {
         public static string QueueView_JobInformationNotAvailable {
             get {
                 return ResourceManager.GetString("QueueView_JobInformationNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Job.
+        /// </summary>
+        public static string QueueView_JobStats {
+            get {
+                return ResourceManager.GetString("QueueView_JobStats", resourceCulture);
             }
         }
         
@@ -6817,6 +7186,15 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to to.
+        /// </summary>
+        public static string QueueView_PointToPointTo {
+            get {
+                return ResourceManager.GetString("QueueView_PointToPointTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Queue will automatically start at:.
         /// </summary>
         public static string QueueView_QueueStartTime {
@@ -6871,7 +7249,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Use Simple Queue View.
+        ///   Looks up a localized string similar to Job Details Panel.
         /// </summary>
         public static string QueueView_SimpleQueueDisplay {
             get {
@@ -6943,11 +7321,29 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Status:.
+        /// </summary>
+        public static string QueueView_Status {
+            get {
+                return ResourceManager.GetString("QueueView_Status", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Stop.
         /// </summary>
         public static string QueueView_Stop {
             get {
                 return ResourceManager.GetString("QueueView_Stop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop Encoding.
+        /// </summary>
+        public static string QueueView_StopEncoding {
+            get {
+                return ResourceManager.GetString("QueueView_StopEncoding", resourceCulture);
             }
         }
         
@@ -7245,7 +7641,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There are currently jobs running. Would you like to complete the current jobs before stopping the queue?.
+        ///   Looks up a localized string similar to There are currently jobs running. Would you like to:.
         /// </summary>
         public static string QueueViewModel_StopButContinueJob {
             get {
@@ -7353,7 +7749,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Choose Languages:.
+        ///   Looks up a localized string similar to Select Languages:.
         /// </summary>
         public static string Shared_ChooseLanguages {
             get {
@@ -7507,7 +7903,7 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Help.
+        ///   Looks up a localized string similar to User Guide.
         /// </summary>
         public static string SourceSelection_Help {
             get {
@@ -7709,6 +8105,15 @@ namespace HandBrakeWPF.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Error: Unable to Generate Image.
+        /// </summary>
+        public static string StaticPreviewView_ErrorUnableToGenerateImage {
+            get {
+                return ResourceManager.GetString("StaticPreviewView_ErrorUnableToGenerateImage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Fine Tune Picture Settings.
         /// </summary>
         public static string StaticPreviewView_FineTuning {
@@ -7741,6 +8146,15 @@ namespace HandBrakeWPF.Properties {
         public static string StaticPreviewView_SelectPreviewImage {
             get {
                 return ResourceManager.GetString("StaticPreviewView_SelectPreviewImage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Crop Boundaries.
+        /// </summary>
+        public static string StaticPreviewView_ShowCropBoundaries {
+            get {
+                return ResourceManager.GetString("StaticPreviewView_ShowCropBoundaries", resourceCulture);
             }
         }
         
@@ -7926,6 +8340,15 @@ namespace HandBrakeWPF.Properties {
         public static string SubtitleBurnInBehaviourModes_None {
             get {
                 return ResourceManager.GetString("SubtitleBurnInBehaviourModes_None", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a source is loaded, these settings determine which subtitle tracks are added automatically and how they are configured for output..
+        /// </summary>
+        public static string SubtitleDefaultView_ExplanationSubTitle {
+            get {
+                return ResourceManager.GetString("SubtitleDefaultView_ExplanationSubTitle", resourceCulture);
             }
         }
         
@@ -8137,7 +8560,7 @@ namespace HandBrakeWPF.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Subtitle language.
+        ///   Looks up a localized string similar to Choose the subtitle language for imported subtitle files..
         /// </summary>
         public static string SubtitleViewModel_ImportLanguage {
             get {
@@ -8423,6 +8846,24 @@ namespace HandBrakeWPF.Properties {
         public static string TextEntryView_EnterName {
             get {
                 return ResourceManager.GetString("TextEntryView_EnterName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Colour.
+        /// </summary>
+        public static string ThemeImageType_Colour {
+            get {
+                return ResourceManager.GetString("ThemeImageType_Colour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Match Theme.
+        /// </summary>
+        public static string ThemeImageType_Theme {
+            get {
+                return ResourceManager.GetString("ThemeImageType_Theme", resourceCulture);
             }
         }
         
